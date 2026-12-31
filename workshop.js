@@ -32,7 +32,7 @@ function shopControls(){
  <p class="hint">Une paire à 90° ouvre les deux côtés du tube, à +90° et −90°. Les évents restent ouverts quel que soit le doigté. Le calcul automatique les conserve à distance fixe du pied.</p>
  <h3>Montage dans la souche</h3><label class="inline"><input type="checkbox" id="tenon" ${m.mount?"checked":""}> Ajouter un tenon et un logement conique</label>
  <div id="seat" class="pair">${field("Longueur du tenon · mm","tenonL",t.length,3,80)}${field("Ø extérieur · mm","tenonD",t.diameter,2,70)}${field("Profondeur du cône · mm","seatL",t.depth,1,80)}${field("Ø à la bouche du cône · mm","seatD",t.mouth,2,55)}${field("Insertion du modèle · mm","insertMM",t.insertion??Math.min(t.depth,m.head.length),0,80)}</div>
- <p class="hint">Si tu modifies l’insertion ici, cette cote devient ton nouveau zéro. Pour un déplacement relatif, utilise « Régler l’anche ». Le cône se termine au Ø d’entrée. Mesure l’insertion entre le bord du tenon et l’extrémité du tube métallique côté chanter. Le cône inoccupé prolonge la perce. Vérifie le jeu dans la souche et l’épaisseur de ligature séparément.</p>`;
+ <p class="hint">Si tu modifies l’insertion ici, cette cote devient ton nouveau zéro. Pour un déplacement relatif, utilise « Régler l’anche ». Le cône se termine au Ø d’entrée. Mesure l’insertion entre le bord du tenon et l’extrémité du tube métallique côté chanter. Le modèle propage l’onde dans la partie libre du cône. À fond, le tube métallique rejoint directement la perce. La ligature est supposée étanche. Vérifie le jeu dans la souche et l’épaisseur de ligature séparément.</p>`;
  function toggle(){ $("seat").hidden=!$("tenon").checked;$("seat").querySelectorAll("input").forEach(i=>i.disabled=$("seat").hidden) }
  $("tenon").onchange=toggle;toggle();
  const vs=(m.vents||[]).map(v=>({...v,x:round(m.L-v.back)}));
@@ -63,22 +63,25 @@ function shopControls(){
  $("newHole").onclick=()=>insert(false,0);$("thumb").onclick=()=>insert(false,180);
  $("singleVent").onclick=()=>insert(true,90);$("pairVent").onclick=()=>insert(true,90,true);
  draw();
- return (L,nodes,a,b,w)=>{
+ return (L,nodes,a,b,w,preview=false)=>{
+  function reject(message){if(preview)throw Error(message);return warn(message)}
   read();const sorted=list.slice().sort((p,q)=>p.x-q.x);
   const holes=sorted.map(({x,d,angle})=>({x,d,angle}));
   const vents=vs.map(({x,d,pair,angle})=>({back:round(L-x),d,pair,angle}));
   const mount=$("tenon").checked?{length:num("tenonL"),diameter:num("tenonD"),depth:num("seatL"),mouth:num("seatD"),insertion:num("insertMM")}:null;
-  const next={...m,L,nodes,a,b,w,holes,vents,mount};
-  if(!validVents(next))return warn("Vérifie les bords et les chevauchements. Pour deux évents à la même cote, utilise une paire.");
+  const next={...m,L,nodes,a,b,w,holes,vents,mount,temp:num("customTemp"),pitch:num("customPitch")};
+  if(!validVents(next))return reject("Vérifie les bords et les chevauchements. Pour deux évents à la même cote, utilise une paire.");
   if(mount&&m.mount&&mount.insertion===insertion(m)&&mount.depth===m.mount.depth){
    mount.datum=m.mount.datum;mount.estimated=m.mount.estimated;
   }
-  if(mount&&mount.insertion>Math.min(mount.depth,m.head.length))return warn("L’insertion doit tenir dans le siège et ne pas dépasser la longueur du tube d’anche.");
-  if(!validMount(mount,next))return warn("Le cône doit rester dans le tenon. Vérifie la profondeur et les diamètres, avec au moins 0,5 mm de paroi.");
-  if(!compatible(m.head,next))return warn("Vérifie la compatibilité du diamètre d’entrée avec la tête.");
+  if(mount&&mount.insertion>Math.min(mount.depth,m.head.length))return reject("L’insertion doit tenir dans le siège et ne pas dépasser la longueur du tube d’anche.");
+  if(!validMount(mount,next))return reject("Le cône doit rester dans le tenon. Vérifie la profondeur et les diamètres, avec au moins 0,5 mm de paroi.");
+  if(!compatible(m.head,next))return reject("Vérifie la compatibilité du diamètre d’entrée avec la tête.");
   if(sorted.length!==m.holes.length||sorted.some((h,i)=>h.index!==i)){
+   delete next.fixed;
    next.style="custom";next.rows=m.rows.map(r=>({...r,mask:sorted.map(t=>r.mask[t.index]??false)}));
   }
+  if(preview)return next;
   if(m.mount&&m.lab?.kind==="reed")for(const p of m.lab.points)p.insertion??=insertion(m);
   m=next;sync();$("tab0").click();$("title").scrollIntoView({block:"start"});
  };
@@ -127,7 +130,7 @@ U=C_D W h\,\operatorname{sgn}(\Delta p)\sqrt{\frac{2|\Delta p|}{\rho}}-S_e\dot h
  ${displayMath(String.raw`\tau=\frac{W_j}{0{,}4\,U_j},\qquad \eta(t)=\frac{h_j}{U_j}\exp\left(\frac{0{,}3\,W_j}{h_j}\right)v(t-\tau)
 b=0{,}4\,h_j,\qquad \delta=\frac{4}{\pi}\sqrt{2h_j W_j}
 \Delta p_j=\frac{\rho\delta b U_j}{W_j}\frac{\mathrm d}{\mathrm dt}\tanh\left(\frac{\eta-y_0}{b}\right)-\frac{\rho v|v|}{2(0{,}65)^2}`)}
- <p>Le jet de vitesse Uⱼ parcourt la distance Wⱼ jusqu’au biseau. hⱼ est sa hauteur, v la vitesse acoustique et y₀ le décalage. Pour le whistle, la fenêtre rectangulaire est ramenée à un disque d’aire équivalente et le bouchon se situe à une demi-longueur de fenêtre du centre. La longueur du canal règle la pièce imprimée. Sa perte de charge n’est pas estimée car la vitesse en sortie est imposée.</p>
+ <p>Le jet de vitesse Uⱼ parcourt la distance Wⱼ jusqu’au biseau. hⱼ est sa hauteur, v la vitesse acoustique et y₀ le décalage. Pour le whistle, la fenêtre rectangulaire est ramenée à un disque d’aire équivalente et le bouchon se situe à une demi-longueur de fenêtre du centre. Ces équations décrivent le jet établi avec les coefficients par défaut. La longueur du canal intervient aussi dans la pression estimée et dans la montée du souffle. Voir « Jet et rayonnement » pour le modèle transitoire.</p>
  <h3>5 · Recherche modale et exemple courant</h3>
  ${displayMath(String.raw`\operatorname{Im} F(f_n)=0,\qquad Q_n\simeq\frac{f_n}{2\operatorname{Re} F(f_n)}\left.\frac{\mathrm d\operatorname{Im} F}{\mathrm df}\right|_{f_n}
 \Delta_{\mathrm{cents}}=1200\log_2\left(\frac{f_n}{f_{\mathrm{cible}}}\right),\qquad \frac{\partial f_n}{\partial\theta}=-\frac{\partial_\theta\operatorname{Im} F}{\partial_f\operatorname{Im} F}\bigg|_{f_n}`)}

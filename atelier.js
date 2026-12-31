@@ -1,5 +1,5 @@
 "use strict";
-const groups=[["Instrument réel",[8,10]],["Conception",[11,1,2,3,4]],["Analyse et écoute",[0,9,5]],["Ressources",[6,7]]];
+const groups=[["Instrument réel",[8,10]],["Conception",[11,13,1,2,3,4]],["Analyse et écoute",[0,9,5]],["Ressources",[6,7]]];
 const signed=(v,n=2)=>Number.isFinite(v)?(v>=.5*10**(-n)?"+":"")+fmt(Math.abs(v)<.5*10**(-n)?0:v,n):"—";
 const errors=(f,t)=>[signed(f-t,3),signed(cents(f,t),2),signed(100*(f/t-1),3)];
 function navigate(n){tab=n;render();window.scrollTo(0,0)}
@@ -10,7 +10,7 @@ function welcome(){
  <a href="fiche.html" target="_blank" rel="noopener">Remplir la fiche Highland ↗</a><a href="output/pdf/Releve-Highland.pdf" target="_blank">Imprimer la fiche A4 ↗</a>
  ${btn("labStart","Importer ou mesurer au micro")}</div>
  <div><span class="tag">02 · Conception</span><h2>Créer un instrument</h2><p>Pars d’un profil, choisis une gamme et calcule une géométrie. Affine ensuite la perce, les trous et la tête avant de préparer tes plans.</p>
- <a href="#" id="manual">Saisir les cotes à la main →</a>
+ <a href="#" id="manual">Mode personnalisé · saisir mes cotes et prédire les notes →</a>
  ${btn("newStart","Ouvrir la conception")}</div></div>
  <h3>Projet actif · ${families[m.type][0]}</h3>
  <div class="actions">${btn("resume","Voir l’accord")}${btn("adjust","Régler l’anche")}${btn("library","Ouvrir ou enregistrer un projet")}${btn("learn","Comprendre l’accordeur")}</div>
@@ -161,7 +161,7 @@ function soundExplanations(){
  <p><a href="https://bagpipe.news/2023/01/03/playing-the-highland-pipes-with-other-instruments-part-three/">Bagpipe News · Modes du Highland</a> · <a href="https://cdn.korg.com/us/support/download/files/aa9629571715aadd5c83612cc8f88e2b.pdf">KORG CA-2</a> · <a href="https://cdn.korg.com/jp/support/download/files/35bd4e444fbe89d3fb76e5e43ff3461d.pdf">KORG CA-50</a></p>`;
 }
 function physicsPage(){
- panel.innerHTML=`<div class="actions physicsMenu">${btn("introHelp","Ondes et résonances")}${btn("heightHelp","Repères et hauteur")}${btn("guideHelp","Guide d’atelier")}${btn("soundHelp","Explications du son et de l’accordeur")}${btn("modelHelp","Modèle physique et équations")}</div><div id="physicsBody"></div>`;
+ panel.innerHTML=`<div class="actions physicsMenu">${btn("introHelp","Ondes et résonances")}${btn("heightHelp","Repères et hauteur")}${btn("guideHelp","Guide d’atelier")}${btn("soundHelp","Explications du son et de l’accordeur")}${btn("modelHelp","Modèle physique et équations")}${btn("jetHelp","Jet et rayonnement")}</div><div id="physicsBody"></div>`;
  $("soundHelp").onclick=()=>{
   $("soundHelp").className="selected";$("modelHelp").className="";
   $("physicsBody").innerHTML=soundExplanations();
@@ -175,6 +175,7 @@ function physicsPage(){
   $("modelHelp").className="selected";$("soundHelp").className="";
   method();
  };
+ $("jetHelp").onclick=()=>{$("physicsBody").innerHTML=jetPhysics()};
  $("introHelp").onclick=wavePrimer;
  $("heightHelp").onclick=heightGuide;
  $("guideHelp").onclick=workbenchGuide;

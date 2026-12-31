@@ -78,8 +78,9 @@ function laboratory(){
  if(seated)for(const p of points)p.insertion??=insertion(m);
  panel.innerHTML=`<h2>Mesurer et calibrer</h2><p class="hint">Instrument en cours · ${families[m.type][0]}</p>
  <div class="actions"><a href="fiche.html" target="_blank" rel="noopener">Fiche de relevé Highland ↗</a>${btn("loadSurvey","Importer une fiche JSON")}<input type="file" id="surveyFile" accept=".json" hidden></div>
+ ${kind==="whistle"?'<div id="windBench"></div>':""}
  <p id="surveyInfo" class="hint"></p>
- <p><b>1. Relève les dimensions.</b> Pour un Highland, ouvre la fiche, puis importe son JSON. Pour un autre instrument, saisis les cotes dans « Perce & trous » et choisis « Appliquer les cotes sans réaccorder ».</p>
+ <p><b>1. Relève les dimensions.</b> Pour un Highland, ouvre la fiche, puis importe son JSON. Pour un autre instrument, saisis les cotes dans « Perce & trous » et choisis « Appliquer mes cotes et calculer les notes ».</p>
  ${m.lab&&!compatible?"<p class='bad'>Table ou tête modifiée. Les anciennes mesures sont écartées. La prochaine saisie les remplacera dans ce projet.</p>":""}
  <div class="actions">${btn("template","Exporter les relevés CSV")}${btn("upload","Importer un CSV")}<input type="file" id="csv" hidden accept=".csv,text/csv">${btn("more","Ajouter une série")}</div>
  <h3>2 · Mesurer les notes</h3><p>Saisis les Hz ou clique sur Micro et tiens la note. ${seated?`Zéro ${m.mount.estimated?"estimé ":""}à ${fmt(zero)} mm d’insertion. Saisis soit l’insertion depuis le bord du siège, soit la hausse par rapport au zéro (+ pour remonter, − pour enfoncer). Ajoute une série pour chaque position. Les anciennes prises gardent leur insertion.`:""}</p>
@@ -89,6 +90,7 @@ function laboratory(){
  <p class="hint">Commence par un paramètre. Plusieurs combinaisons peuvent produire les mêmes fréquences. Les mesures de jeu sont comparées aux modes linéarisés et peuvent inclure des effets de souffle.</p>
  <button class="primary">Estimer les paramètres</button></form>
  <div id="report" aria-live="polite"></div><p class="hint">Les relevés sont inclus dans le projet à enregistrer dans la bibliothèque. L’ajustement conserve la géométrie du corps.</p>`;
+ if(kind==="whistle")windBench();
  const report=$("report");
  $("surveyInfo").textContent=m.survey?surveyText(m):"L’import ouvre un nouveau projet. Enregistre ton travail actuel dans la bibliothèque avant de changer de chanter.";
  $("loadSurvey").onclick=()=>$("surveyFile").click();
@@ -97,7 +99,7 @@ function laboratory(){
    const file=e.target.files[0];if(file.size>500000)throw Error();
    const data=JSON.parse(await file.text());
    if(!data.survey||!valid(data)||data.type!==3||data.lab?.id!==signature(data))throw Error();
-   m=data;sync();render();
+   comparison=[];m=data;sync();render();
   }catch{warn("Fiche invalide. Sélectionne le fichier JSON exporté par la fiche Highland.")}
  };
  function remember(){

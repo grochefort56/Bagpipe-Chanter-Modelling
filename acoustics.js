@@ -48,7 +48,9 @@ function radiation(k,r,flange){
 function network(m,mask,settings={}){
  const h=m.head,c=speed(m),reed=h.kind==="reed",loss=settings.loss??1;
  const neck=tenon(m),seat=seatAir(m);
- const chain=[{x:-h.length-neck-seat.free,r:(reed?h.tip:m.a)/2},
+ const pull=slideLength(h);
+ const chain=[{x:-h.length-neck-seat.free-pull,r:(reed?h.tip:m.a)/2},
+  ...(pull?[{x:-neck-pull,r:whistleSocket(m).inside/2,socket:true,inlet:m.a/2}]:[]),
   ...(seat.free?[{x:-neck-seat.free,r:seat.r,inlet:m.a/2}]:[]),
   ...(neck?[{x:-neck,r:m.a/2}]:[]),...profile(m).map(t=>({x:t.x,r:t.d/2}))];
  [...m.holes,...vents(m)].forEach((t,i)=>{
@@ -77,7 +79,7 @@ function network(m,mask,settings={}){
   const M=Array.from({length:N},()=>Array(N+1).fill(ZERO_C));
   const inc=(i,j,z)=>M[i][j]=addC(M[i][j],z);
   for(let i=1;i<n;i++){
-   const p=chain[i-1],q=chain[i],[A,B,,D]=duct(f,c,q.x-p.x,p.r,q.inlet??q.r,loss);
+   const p=chain[i-1],q=chain[i],[A,B,,D]=duct(f,c,q.x-p.x,p.r,p.socket?p.r:(q.inlet??q.r),loss);
    const v=invC(B),neg=scaleC(v,-1);
    inc(i-1,i-1,mulC(D,v));inc(i,i,mulC(A,v));inc(i-1,i,neg);inc(i,i-1,neg);
   }
@@ -96,7 +98,7 @@ function network(m,mask,settings={}){
     inc(n+j,n+l,mulC(A,z));inc(g.i,n+l,mulC(C,z));
    });
   });
-  let chimney;
+  let chimney,windowFlow;
   if(reed){
    inc(0,0,[0,k*h.volume]);
    if(!settings.passive&&h.pressure<h.closure){
@@ -111,10 +113,17 @@ function network(m,mask,settings={}){
    inc(0,0,divC(C,A));
    const b=endRadius(h);
    const [a,v,w,d]=duct(f,c,endLength(h),b,b,loss),z=radiation(k,b,true);
+   if(settings.emission)windowFlow=scaleC(invC(addC(mulC(w,z),d)),-1);
    chimney=divC(addC(mulC(a,z),v),addC(mulC(w,z),d));
   }
   M[0][N]=ONE_C;
   const solution=linearC(M),z=solution[0];
+  if(settings.emission){
+   // Unit normalised inflow. Window flow is outward, opposite to inflow.
+   const sources=ports.map(({x,y,z},j)=>({x,y,z,q:solution[n+j]}));
+   if(!reed)sources.push({x:chain[0].x,y:0,z:m.a/2+h.lip,q:windowFlow});
+   return {sources,inputZ:z};
+  }
   if(settings.field)return {chain,pressures:solution.slice(0,n),c,loss};
   // Inverse response: admittance for a reed, series impedance for a flute.
   return reed?invC(z):addC(z,chimney);
@@ -171,7 +180,7 @@ function locate(fn,seed,spacing){
 }
 function modesFor(m,mask,settings={}){
  const find=compile(m,settings.passive),fn=network(m,mask,settings);
- const spacing=speed(m)/(2*(m.L+m.head.length));
+ const spacing=speed(m)/(2*(m.L+m.head.length+slideLength(m.head)));
  const modes=[];
  return j=>{
   while(modes.length<j){
@@ -204,7 +213,7 @@ function detailed(m,rows=m.rows,settings={}){
  });
 }
 const evaluate=m=>detailed(m);
-function correctDesign(m,ergo){
+function correctDesign(m,ergo,locks={}){
  const rows=m.rows;
  for(let iter=0;iter<2;iter++){
   const approx=quickRows(m),exact=evaluate(m);
@@ -212,14 +221,14 @@ function correctDesign(m,ergo){
    const diff=approx[i].e-exact[i].e;
    return {...r,offset:r.offset+(Number.isFinite(diff)?diff:0)};
   });
-  if(!iter&&Number.isFinite(exact[0].e)&&Math.abs(exact[0].e)<120){
+  if(!locks.L&&!locks.holes&&!iter&&Number.isFinite(exact[0].e)&&Math.abs(exact[0].e)<120){
    const ratio=2**(exact[0].e/1200);
    if(m.holes.every((t,i)=>!i||(t.x-m.holes[i-1].x)*ratio>(t.d+m.holes[i-1].d)/2+1)){
     m.L=round(m.L*ratio);
     for(const t of m.holes)t.x=round(t.x*ratio);
    }
   }
-  refine(m,ergo);m.rows=rows;
+  refine(m,ergo,locks);m.rows=rows;
  }
  return m;
 }

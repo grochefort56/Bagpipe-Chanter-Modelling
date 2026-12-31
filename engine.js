@@ -6,7 +6,7 @@ function source(type){
  const [,a,,,,h]=families[type],small=type===2;
  if(type===6||type===7){
   const low=type===7;
-  return {...source(0),kind:"whistle",length:h,window:low?12:8,cut:low?6:4,
+  return {...source(0),kind:"whistle",socketLength:low?26:18,fitGap:.3,socketWall:2,pull:0,length:h,window:low?12:8,cut:low?6:4,
    channel:low?1.3:.9,windway:low?29:22,lip:low?2:1.5,stop:low?3:2,cover:0};
  }
  if(type===8)return {...source(4),length:15,tip:3.5,pressure:2.4,closure:6,width:7,gap:.45,volume:65,area:14};
@@ -54,6 +54,25 @@ function seatAir(m){
 }
 const vents=m=>(m.vents||[]).flatMap((t,j)=>[t.angle,...(t.pair?[t.angle-180]:[])].map(angle=>({x:round(m.L-t.back),d:t.d,angle,vent:j})));
 const openings=m=>[...m.holes,...vents(m)].sort((a,b)=>a.x-b.x);
+// The head length stops at the internal shoulder. Pulling out exposes a
+// short wider cylinder between the shoulder and the end face of the body.
+const slideLength=h=>h.kind==="whistle"?(h.pull??0):0;
+function whistleSocket(m){
+ const h=m.head,length=h.socketLength??(m.type===7?26:18),gap=h.fitGap??.3,wall=h.socketWall??2;
+ const pull=slideLength(h),overlap=round(length-pull);
+ const diameters=[m.a,bore(m,Math.min(length,m.L)),...profile(m).filter(t=>t.x<length).map(t=>t.d)];
+ const tube=Math.max(...diameters)+2*m.w,inside=tube+gap;
+ const room=Math.min(m.L,...openings(m).map(t=>t.x-t.d/2));
+ return {length,gap,wall,pull,overlap,tube,inside,outside:inside+2*wall,room,taper:Math.max(...diameters)-Math.min(...diameters)};
+}
+// Steady pressure drop in Pa for the mean exit speed in m/s.
+function windLaw(h){
+ const key=[h.windway,h.channel,h.window].join("/");
+ const data=h.flowFit;
+ if(data?.key===key)return {a:data.a,b:data.b,calibrated:true};
+ // Parallel-plate viscous term and ideal dynamic head, before calibration.
+ return {a:12*1.81e-5*h.windway*.001/(h.channel*.001)**2,b:1.204/2,calibrated:false};
+}
 const windowArea=h=>h.kind==="whistle"?h.window*h.cut:Math.PI*(h.port/2)**2*(1-h.cover/100);
 const endRadius=h=>Math.sqrt(windowArea(h)/Math.PI);
 const endStop=h=>h.kind==="whistle"?h.cut/2:h.stop;
@@ -112,6 +131,10 @@ function compile(m,passive=false){
  if(tenon(m))seg.push({R:r,r,l:tenon(m),s:0});
  const seat=seatAir(m);
  if(seat.free>0)seg.push({R:r,r:seat.r,l:seat.free,s:(r-seat.r)/seat.free});
+ if(slideLength(h)){
+  const radius=whistleSocket(m).inside/2;
+  seg.push({R:radius,r:radius,l:h.pull,s:0});
+ }
  seg.push({R:r,r:extra,l:h.length,s:(r-extra)/h.length});
  const limit=Math.min(12000,c/(4.05*Math.max(...seg.map(g=>g.len||0),reed?1:Math.max(h.stop,end))));
  // exp(i wt), q = rho*c*Im(U)/pi, pressure real at the source plane.
@@ -133,7 +156,7 @@ function compile(m,passive=false){
   return q+p*(k*h.volume/Math.PI+reactive);
  }
  return (mask,mode=1)=>{
-  const step=c/(48*(m.L+h.length+(reed?0:h.stop)));
+  const step=c/(48*(m.L+h.length+slideLength(h)+(reed?0:h.stop)));
   let prev=residual(1,mask);
   for(let f=1+step;f<limit;f+=step){
    const y=residual(f,mask);
@@ -157,13 +180,26 @@ function quickRows(m){
   return {...row,t,f,e:cents(f,t)};
  });
 }
-function solve(m){
+function solve(m,locks={}){
+ // Start from existing holes for a constrained local adjustment.
+ if(locks.holes){
+  const shift=m.L-locks.origin;
+  for(let i=0;i<m.holes.length;i++){
+   const h=m.holes[i];
+   h.x=round(h.x+shift);
+   if(!locks.d[i])h.d=round(Math.min(h.d,m.d,bore(m,h.x)*.94));
+  }
+  if(!clearance(m))return m;
+  refine(m,false,locks);
+  return correctDesign(m,false,locks);
+ }
  const n=m.rows[0].mask.length,g=m.d+1.5,edge=m.d/2+3;
  const foot=Math.max(0,...(m.vents||[]).map(t=>t.back+t.d/2));
  const angles=m.holes.map(t=>t.angle);
  let lo=2*edge+(n-1)*g+1+foot,hi=2400;
- for(let j=0;j<20;j++){
-  m.L=round((lo+hi)/2);
+ if(locks.L&&m.L<=foot+n*1.5){m.holes=[];return m}
+ for(let j=0;j<(locks.L?1:20);j++){
+  if(!locks.L)m.L=round((lo+hi)/2);
   m.holes=Array.from({length:n},(_,i)=>{
    const x=edge+i*g+(m.L-foot-2*edge-(n-1)*g)*(.32+.6*i/n);
    const half=m.rows[n-i]?.s-m.rows[n-i-1]?.s===1;
@@ -185,12 +221,12 @@ function solve(m){
   }
  }
  for(const t of m.holes)t.d=round(Math.min(t.d,.94*bore(m,t.x)));
- refine(m,false);
- return correctDesign(m,false);
+ refine(m,false,locks);
+ return correctDesign(m,false,locks);
 }
-function refine(m,ergo){
+function refine(m,ergo,locks={}){
  const score=()=>{
-  if(!clearance(m))return Infinity;
+  if(m.L<20||m.L>2400||!clearance(m))return Infinity;
   let cost=0;
   for(const {e} of quickRows(m))cost+=Number.isFinite(e)?Math.min(1e6,e*e):2e6;
   for(let i=0;i<m.holes.length;i++){
@@ -206,16 +242,26 @@ function refine(m,ergo){
   return cost;
  };
  let best=score();
- const vars=[[m,"L"],...m.holes.flatMap(t=>[[t,"x"],[t,"d"]])];
+ const vars=locks.L?[]:[[m,"L"]];
+ m.holes.forEach((t,i)=>{
+  if(!locks.x?.[i])vars.push([t,"x"]);
+  if(!locks.d?.[i])vars.push([t,"d"]);
+ });
+ function move(obj,key,v){
+  obj[key]=v;
+  if(key==="L"&&locks.holes)m.holes.forEach((h,i)=>{
+   if(locks.x[i])h.x=round(v-locks.back[i]);
+  });
+ }
  for(const step of [8,4,2,1,.5,.2,.08])for(const [obj,key] of vars){
   const old=obj[key];let chosen=old;
   for(const sign of [-1,1]){
-   obj[key]=round(old+sign*step*(key==="d"?.22:1));
+   move(obj,key,round(old+sign*step*(key==="d"?.22:1)));
    if(key==="d"&&(obj.d<1||obj.d>Math.min(m.d,bore(m,obj.x)*.97)))continue;
    const val=score();
    if(val<best){best=val;chosen=obj[key]}
   }
-  obj[key]=chosen;
+  move(obj,key,chosen);
  }
  return m;
 }

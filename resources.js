@@ -56,7 +56,7 @@ function heightGuide(){
  ${lengthNote(m)}
  ${table(["Grandeur","Valeur","Usage"],[
  ["Bois du corps avec tenon",fmt(wood)+" mm","Du pied au bord supérieur du bois"],
- ["Trajet géométrique",fmt(m.L+tenon(m)+seatAir(m).free+m.head.length)+" mm",reed()?"Du pied à l’amont du tube métallique":"Du pied à la jonction de l’embouchure"],
+ ["Trajet géométrique",fmt(m.L+tenon(m)+seatAir(m).free+m.head.length+slideLength(m.head))+" mm",reed()?"Du pied à l’amont du tube métallique":"Du pied à la jonction de l’embouchure"],
  ["Longueur acoustique équivalente",Number.isFinite(f)?fmt(speed(m)/(denom*f))+" mm":"—","Mode 1 · trous de jeu fermés · "+fmt(f)+" Hz"]
  ])}
  <p>Pour comparer, on cherche ici le tube idéal qui donnerait la même première résonance avec les évents du projet laissés ouverts. La convention choisie est ${denom===4?"le quart d’onde d’un cylindre à anche":"la demi-onde d’un cône complet ou d’un cylindre ouvert aux deux bouts"}. Cette conversion est un repère. Le moteur calcule la fréquence directement à partir de la perce.</p>

@@ -16,7 +16,7 @@ function boreSeed(model,shape){
  const outlet=straight?inlet:a!==b?b*scale:inlet*(head.kind==="reed"?2:1.3);
  return {inlet,outlet,minA,maxA,straight,reverse};
 }
-async function designBore(model,shape,progress=()=>true){
+async function designBore(model,shape,progress=()=>true,locks={}){
  const seed=boreSeed(model,shape);
  if(!seed)return null;
  const {inlet,outlet,minA,maxA,straight,reverse}=seed;
@@ -38,22 +38,27 @@ async function designBore(model,shape,progress=()=>true){
   }
   a=round(Math.min(maxA,Math.max(minA,a)));
   b=straight?a:round(Math.max(2,Math.min(45,b)));
+  if(locks.a)a=model.a;
+  if(locks.b)b=model.b;
+  if(straight){
+   if(locks.a&&locks.b&&a!==b)continue;
+   if(locks.b)a=b;else b=a;
+  }
   if(!straight&&(reverse?a-b:b-a)<.2)continue;
   const key=a+"/"+b;
   if(seen.has(key))continue;
   seen.add(key);
   const trial={...structuredClone(model),a,b,nodes:[]};
   if(!compatible(trial.head,trial)||!validMount(trial.mount,trial))continue;
-  solve(trial);
-  if(!validVents(trial)||trial.L<10||trial.L>2400||
-    openings(trial).some(h=>h.d>=bore(trial,h.x)))continue;
+  solve(trial,locks);
+  if(!usableDesign(trial,locks))continue;
   const rows=evaluate(trial);
   const rms=Math.sqrt(rows.reduce((sum,r)=>sum+r.e*r.e,0)/rows.length);
   if(!Number.isFinite(rms))continue;
-  results.push({model:trial,rms,distance:Math.hypot(Math.log(a/inlet),Math.log(b/outlet))});
+  results.push({model:trial,rms,rows,distance:Math.hypot(Math.log(a/inlet),Math.log(b/outlet))});
  }
  const winner=rank();
- return winner?{...winner,count:results.length}:null;
+ return winner?{...winner,count:results.length,variants:[winner,...results.filter(r=>r!==winner).sort((a,b)=>a.rms-b.rms)]}:null;
 }
 function geometryControls(){
  const auto=$("boreMode").value==="auto";
@@ -62,6 +67,8 @@ function geometryControls(){
   $(key).parentElement.hidden=auto;
  }
  $("boreShape").parentElement.hidden=!auto;
+ $("fixedBore").hidden=!auto;
+ for(const k of ["a","b"])$("fixed"+k).disabled=!auto||!$("lock"+k).checked;
  const straight=$("boreShape").value==="straight";
  $("boreHelp").textContent=auto?
   (straight?"Même diamètre intérieur sur toute la longueur. ":families[m.type][1]>families[m.type][2]?"La perce se resserre vers le pied. ":"La perce s’élargit vers le pied. ")+
@@ -69,7 +76,7 @@ function geometryControls(){
   (m.nodes.length?" Ce choix remplace les stations intermédiaires de la perce. Enregistre une copie pour les conserver.":""):
   "Les diamètres saisis et les éventuelles stations intermédiaires sont conservés. Modifie ces stations dans « Perce & trous ».";
 }
-async function runBoreSearch(model){
+async function runBoreSearch(model,locks){
  const dialog=$("searchDialog");
  dialog.oncancel=()=>{dialog.returnValue='cancel'};
  dialog.showModal();
@@ -79,7 +86,7 @@ async function runBoreSearch(model){
    $("searchProgress").max=n;$("searchProgress").value=i;
    await new Promise(resolve=>setTimeout(resolve,30));
    return dialog.open;
-  });
+  },locks);
  }finally{
   if(dialog.open)dialog.close();
  }

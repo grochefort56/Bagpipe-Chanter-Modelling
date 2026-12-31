@@ -1,0 +1,42 @@
+const {chromium}=require("playwright"),assert=require("node:assert/strict");
+(async()=>{
+ const b=await chromium.launch({channel:"chrome",headless:true});
+ try {
+ const p=await b.newPage({viewport:{width:1366,height:960}});
+ p.setDefaultTimeout(20000);
+ const errors=[];p.on("pageerror",e=>{errors.push(e);console.error(e)});
+ const click=id=>p.click("#"+id),tab=i=>click("tab"+i);
+ await p.goto(require("url").pathToFileURL(process.cwd()+"/index.html").href);
+ await tab(11);await p.click("#fixedPanel summary");
+ const distance=await p.inputValue("#fixedx2"),diameter=await p.inputValue("#fixedd1");
+ for(const k of ["L","a","x2","d1"])await p.check("#lock"+k);
+ await p.fill("#fixedL","325");
+ await p.click("#settings .primary");
+ await p.waitForSelector("#searchDialog",{state:"hidden",timeout:60000});
+ console.log(await p.innerText("#notice"));
+ const variants=await p.evaluate(()=>comparison.map(({model:v})=>[v.L,v.a,foot(v,v.holes[2].x),v.holes[1].d,valid(v)]));
+ console.log(variants);assert(variants.length>=2);
+ for(const v of variants)assert.deepEqual(v,[325,4,+distance,+diameter,true]);
+ await click("compareNow");await p.waitForFunction(()=>document.querySelector("#analysisState")?.textContent.includes("terminées"));
+ console.log(await p.innerText("#auditions"));
+ assert.equal(await p.locator("#auditions button").count(),variants.length*2);
+ await click("hear0");assert(await p.evaluate(()=>!!voice));await click("compareStop");
+ await p.selectOption("#compareNote","2");await p.waitForSelector("#hear1");
+ await click("adopt1");assert(await p.evaluate(()=>m.b===comparison[1].model.b));
+ await tab(5);await p.fill("#breath","4.1");await p.press("#breath","Tab");
+ assert.equal(await p.inputValue("#pressureSlide"),"4.1");
+ await click("keepPressure");assert.equal(await p.evaluate(()=>m.head.pressure),4.1);
+ await p.fill("#pressureSlide","5");await p.dispatchEvent("#pressureSlide","change");
+ assert.equal(+(await p.inputValue("#breath")),5);
+ await click("start");await click("stop");
+ await tab(3);const old=await p.evaluate(()=>JSON.stringify(m.holes));
+ await click("addRow");await p.click('[data-i="9"][data-j="2"]');await p.click("#chart .primary");
+ assert.equal(await p.evaluate(()=>JSON.stringify(m.holes)),old);
+ assert.equal(await p.evaluate(()=>m.rows.length),10);
+ await click("copyRow2");await p.click("#chart .primary");assert.equal(await p.evaluate(()=>m.rows.length),11);
+ await tab(11);if(!await p.isVisible("#lockL"))await p.click("#fixedPanel summary");
+ await click("freeAll");await p.check("#lockL");await p.fill("#fixedL","310");await p.selectOption("#boreMode","manual");
+ await p.click("#settings .primary");assert.equal(await p.evaluate(()=>m.L),310);
+ assert.equal(errors.length,0);console.log("Comparaison, pression, doigtés et verrous OK");
+ }finally{await b.close()}
+})();

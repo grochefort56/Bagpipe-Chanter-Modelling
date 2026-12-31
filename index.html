@@ -30,8 +30,14 @@
 <p>Une perce droite et une perce conique peuvent donner des notes proches tout en changeant le timbre, les registres et l’écartement des doigts. Vérifie la prise en main et l’accord sur un prototype.</p></details>
 <details id="extras"><summary>Réglages de fabrication · mm</summary><div id="constraints" class="pair"></div></details>
 <div id="dims" class="pair"></div>
+<details id="fixedPanel"><summary>Figer des cotes pendant le calcul <span id="lockCount"></span></summary>
+<p> Coche les valeurs à conserver. Les autres paramètres restent libres dans les limites du profil. En saisie manuelle, les deux diamètres de perce sont déjà imposés.</p>
+<div id="fixedLength"></div><div class="pair" id="fixedBore"></div>
+<div id="fixedHoles"></div>
+<p class="hint">Les positions sont mesurées depuis le pied. Figer un trou lance un ajustement local à partir du perçage actuel. Ces contraintes s’appliquent au calcul de cette page.</p>
+<button type="button" id="freeAll">Libérer toutes les cotes</button></details>
 <button class="primary">Calculer le chanter et réajuster les trous</button>
-<p class="hint">La longueur du corps se mesure sur le bois. La longueur acoustique dépend du doigté et des extrémités (Physique → Repères et hauteur). Pour étudier un instrument mesuré, va dans « Perce & trous » et applique ses cotes sans réaccorder. Enregistre ton relevé avant toute optimisation.</p>
+<p class="hint">La longueur du corps se mesure sur le bois. La longueur acoustique dépend du doigté et des extrémités (Physique → Repères et hauteur). Pour étudier un instrument mesuré, va dans « Perce & trous » et applique ses cotes pour prédire les notes. Enregistre ton relevé avant toute optimisation.</p>
 </form>
 </section>
 <dialog id="searchDialog"><h2>Recherche de la perce</h2><p id="searchStatus" aria-live="polite"></p><progress id="searchProgress"></progress><form method="dialog"><button value="cancel">Annuler</button></form></dialog>
@@ -39,7 +45,7 @@
 <section id="panel"></section>
 </article>
 </main>
-<script src="physics.js"></script><script src="engine.js"></script><script src="acoustics.js"></script><script src="synthesis.js"></script><script src="geometry.js"></script><script src="lab.js"></script><script src="player.js"></script><script src="workshop.js"></script><script src="waves.js"></script><script src="atelier.js"></script><script src="resources.js"></script><script src="bore-design.js"></script><script src="ui.js"></script>
+<script src="physics.js"></script><script src="engine.js"></script><script src="acoustics.js"></script><script src="synthesis.js"></script><script src="geometry.js"></script><script src="jet.js"></script><script src="lab.js"></script><script src="registers.js"></script><script src="player.js"></script><script src="workshop.js"></script><script src="waves.js"></script><script src="atelier.js"></script><script src="resources.js"></script><script src="bore-design.js"></script><script src="comparison.js"></script><script src="custom.js"></script><script src="ui.js"></script>
 </html>
 
 

@@ -125,7 +125,7 @@ function stl(faces){
 }
 function viewer(canvas,m,head){
  const faces=mesh(m,head),ctx=canvas.getContext("2d"),W=canvas.width,H=canvas.height;
- const len=head&&m.head.kind==="reed"?practiceCap(m).length:head?(m.head.kind==="whistle"?m.head.windway+m.head.cut/2:m.head.stop)+m.head.length:m.L+(m.mount?.length||0);
+ const len=head&&m.head.kind==="reed"?practiceCap(m).length:head?(m.head.kind==="whistle"?m.head.windway+m.head.cut/2+whistleSocket(m).length:m.head.stop)+m.head.length:m.L+(m.mount?.length||0);
  let tilt=.32,roll=.42,zoom=1,drag,pan=0;
  function draw(){
   const s=W*.84*zoom/(len+(head?m.a:0)),ct=Math.cos(tilt),st=Math.sin(tilt),cr=Math.cos(roll),sr=Math.sin(roll);
@@ -189,33 +189,58 @@ if App.GuiUp:
 
 // Block head with a straight rectangular windway, open window, ramped
 // labium and an equal-area square chamber transitioning to a round bore.
+function beakSize(h){
+ const rim=Math.max(1.6,Math.min(3,h.lip+.45));
+ return {width:h.window+2*rim,thickness:h.channel+2*rim,rim};
+}
 function whistleMesh(m){
+ const socket=whistleSocket(m);
  const h=m.head,r=m.a/2,b=r*Math.sqrt(Math.PI)/2,w=h.window/2;
  const outside=Math.max(b+h.lip,b+h.channel+h.lip);
  const x0=h.windway,x1=x0+h.cut,end=x0+h.cut/2+h.length;
- const X=[0,x0,x1,x1+(end-x1)*.38,x1+(end-x1)*.6,end];
+ const {rim}=beakSize(h),roll=.8;
+ // Stations of a quarter-circle lip roll, then a smooth flare up to the window.
+ const front=Array.from({length:7},(_,i)=>roll*(1-Math.cos(i*Math.PI/12)));
+ for(let j=1;j<=16;j++)front.push(roll+(x0-roll)*j/16);
+ const exit=front.length-1;
+ const X=[...front,x1,x1+(end-x1)*.38,x1+(end-x1)*.6,end];
  const cuts=extra=>[...new Set([-outside,...Array.from({length:17},(_,j)=>b*(j-8)/8),outside,...extra])].sort((a,b)=>a-b);
- const Y=cuts([-w,w]),Z=cuts([b+h.channel]);
+ const rimCuts=Array.from({length:6},(_,i)=>outside-(outside-w)*(i+1)/7);
+ const Y=cuts([-w,w,...rimCuts,...rimCuts.map(v=>-v)]);
+ const Z=cuts([b+h.channel,...Array.from({length:6},(_,i)=>outside-h.lip*(i+1)/7)]);
  const occupied=(i,j,k)=>{
   if(i<0||i>=X.length-1||j<0||k<0||j>=Y.length-1||k>=Z.length-1)return false;
   const y=Math.abs((Y[j]+Y[j+1])/2),z=(Z[k]+Z[k+1])/2;
-  if(i===0)return !(y<w&&z>b&&z<b+h.channel);
-  if(i===1&&y<w&&z>=b)return false;
+  if(i<exit)return !(y<w&&z>b&&z<b+h.channel);
+  if(i===exit&&y<w&&z>=b)return false;
   return !(y<b&&Math.abs(z)<b);
  };
  function point(i,j,k){
   const y=Y[j],z=Z[k],x=X[i];
   if(i===X.length-1){
-   const t=Math.max(Math.abs(y),Math.abs(z)),R=r+(t-b)*h.lip/(outside-b);
+   const t=Math.max(Math.abs(y),Math.abs(z)),R=t>b+.000001?socket.outside/2:r;
    return [x,y*R/Math.hypot(y,z),z*R/Math.hypot(y,z)];
   }
-  if(i===2&&z>=b)return [x,y,b+.32*(z-b)/(outside-b)];
+  if(i<exit){
+   const t=Math.max(0,(x-roll)/(x0-roll)),flare=t*t*(3-2*t);
+   const edge=rim-(x<roll?roll-Math.sqrt(Math.max(0,roll**2-(x-roll)**2)):0);
+   // Preserve the straight rectangular air channel. Round only the exterior.
+   const dy=Math.max(0,(Math.abs(y)-w)/(outside-w));
+   const dz=z<b?(b-z)/(b+outside):Math.max(0,(z-b-h.channel)/h.lip);
+   const scale=edge*Math.max(dy,dz)/(Math.hypot(dy,dz)||1);
+   const lipY=Math.sign(y)*(Math.min(w,Math.abs(y))+dy*scale);
+   const lipZ=z<b?b-dz*scale:z>b+h.channel?b+h.channel+dz*scale:z;
+   return [x,lipY+(y-lipY)*flare,lipZ+(z-lipZ)*flare];
+  }
+  if(i===exit+1&&z>=b)return [x,y,b+.32*(z-b)/(outside-b)];
   return [x,y,z];
  }
  const faces=[];
  for(let i=0;i<X.length-1;i++)for(let j=0;j<Y.length-1;j++)for(let k=0;k<Z.length-1;k++){
   if(!occupied(i,j,k))continue;
   for(let axis=0;axis<3;axis++)for(const dir of [-1,1]){
+   // Leave the outlet open for the integral sleeve.
+   if(axis===0&&dir===1&&i===X.length-2)continue;
    const ijk=[i,j,k];ijk[axis]+=dir;
    if(occupied(...ijk))continue;
    ijk[axis]-=dir<0?dir:0;
@@ -228,5 +253,31 @@ function whistleMesh(m){
    faces.push([a,c,d,0],[a,d,e,0]);
   }
  }
+ // Join the two non-uniform rim contours to circular rings without
+ // coincident caps. Each ring is ordered counterclockwise in the yz plane.
+ const rimPoints=[new Map(),new Map()];
+ for(const face of faces)for(const p of face.slice(0,3)){
+  if(p[0]===end)rimPoints[Math.hypot(p[1],p[2])>r+.001?1:0].set(p.join(),p);
+ }
+ const tau=2*Math.PI;
+ const angle=p=>(Math.atan2(p[2],p[1])+tau)%tau;
+ const [inner,outer]=rimPoints.map(map=>Array.from(map.values()).sort((a,b)=>angle(a)-angle(b)));
+ const ring=(x,R)=>Array.from({length:192},(_,j)=>[x,R*Math.cos(j*tau/192),R*Math.sin(j*tau/192)]);
+ function connect(A,B,inside=false){
+  let i=0,j=0;
+  while(i<A.length||j<B.length){
+   const a=A[i%A.length],b=B[j%B.length];
+   const u=i===A.length?Infinity:i===A.length-1?tau:angle(A[i+1]);
+   const v=j===B.length?Infinity:j===B.length-1?tau:angle(B[j+1]);
+   const tri=u<=v?[a,A[++i%A.length],b]:[a,B[++j%B.length],b];
+   if(inside)tri.reverse();
+   faces.push([...tri,inside?2:0]);
+  }
+ }
+ const R=socket.inside/2,T=socket.outside/2,x=end+socket.length;
+ const base=ring(end,R),lip=ring(x-.6,R),entry=ring(x,R+.45),tip=ring(x,T-.25);
+ const shoulder=ring(end+1,T),edge=ring(x-.3,T);
+ connect(inner,base,true);connect(base,lip,true);connect(lip,entry,true);
+ connect(outer,shoulder);connect(shoulder,edge);connect(edge,tip);connect(tip,entry);
  return faces;
 }
