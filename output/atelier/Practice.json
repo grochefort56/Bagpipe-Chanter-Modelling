@@ -1,0 +1,228 @@
+{
+  "type": 8,
+  "a": 5.5,
+  "b": 5.5,
+  "w": 4,
+  "d": 4.5,
+  "h": 15,
+  "base": 56,
+  "scale": 5,
+  "temp": 20,
+  "pitch": 440,
+  "L": 374.23,
+  "holes": [
+    {
+      "x": 142.8,
+      "d": 4.5,
+      "angle": 180
+    },
+    {
+      "x": 160.49,
+      "d": 2.88,
+      "angle": 0
+    },
+    {
+      "x": 173.18,
+      "d": 3.62,
+      "angle": 0
+    },
+    {
+      "x": 199.59,
+      "d": 4.44,
+      "angle": 0
+    },
+    {
+      "x": 224.67,
+      "d": 2.88,
+      "angle": 0
+    },
+    {
+      "x": 243.59,
+      "d": 4.26,
+      "angle": 0
+    },
+    {
+      "x": 276.1,
+      "d": 4.12,
+      "angle": 0
+    },
+    {
+      "x": 313.75,
+      "d": 4.41,
+      "angle": 0
+    }
+  ],
+  "head": {
+    "kind": "reed",
+    "length": 15,
+    "tip": 3.5,
+    "width": 7,
+    "gap": 0.45,
+    "area": 14,
+    "closure": 6,
+    "pressure": 2.4,
+    "fr": 2500,
+    "Q": 3,
+    "cd": 0.65,
+    "volume": 65,
+    "port": 3.1,
+    "stop": 17,
+    "lip": 3,
+    "cover": 25
+  },
+  "nodes": [],
+  "reach": 35,
+  "minGap": 12,
+  "mount": {
+    "length": 20,
+    "diameter": 12,
+    "depth": 13,
+    "mouth": 7
+  },
+  "vents": [
+    {
+      "back": 18,
+      "d": 3,
+      "angle": 90,
+      "pair": true
+    }
+  ],
+  "style": "scot",
+  "rows": [
+    {
+      "s": 0,
+      "mask": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "mode": 1,
+      "offset": 0
+    },
+    {
+      "s": 2,
+      "mask": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true
+      ],
+      "mode": 1,
+      "offset": 0
+    },
+    {
+      "s": 4,
+      "mask": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        true
+      ],
+      "mode": 1,
+      "offset": 0
+    },
+    {
+      "s": 6,
+      "mask": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        true,
+        false
+      ],
+      "mode": 1,
+      "offset": 0
+    },
+    {
+      "s": 7,
+      "mask": [
+        false,
+        false,
+        false,
+        false,
+        true,
+        true,
+        true,
+        false
+      ],
+      "mode": 1,
+      "offset": 0
+    },
+    {
+      "s": 9,
+      "mask": [
+        false,
+        false,
+        false,
+        true,
+        false,
+        false,
+        false,
+        true
+      ],
+      "mode": 1,
+      "offset": 0
+    },
+    {
+      "s": 11,
+      "mask": [
+        false,
+        false,
+        true,
+        true,
+        false,
+        false,
+        false,
+        true
+      ],
+      "mode": 1,
+      "offset": 0
+    },
+    {
+      "s": 12,
+      "mask": [
+        false,
+        true,
+        true,
+        true,
+        false,
+        false,
+        false,
+        true
+      ],
+      "mode": 1,
+      "offset": 0
+    },
+    {
+      "s": 14,
+      "mask": [
+        true,
+        true,
+        true,
+        false,
+        false,
+        false,
+        false,
+        true
+      ],
+      "mode": 1,
+      "offset": 0
+    }
+  ]
+}

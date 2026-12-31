@@ -1,0 +1,21 @@
+# -*- coding: utf-8 -*-
+import FreeCAD as App, Part, math
+doc=App.newDocument("AtelierChanter")
+V=App.Vector
+stations=[[0,11],[485.3,11]]
+wall=2
+points=[V(x,r+wall,0) for x,r in stations]+[V(x,r,0) for x,r in reversed(stations)]
+
+body=Part.Face(Part.makePolygon(points+[points[0]])).revolve(V(),V(1,0,0),360)
+for x,r,angle in [[197.08,4.99,0],[233.48,5,0],[274.41,5,0],[313.77,3.22,0],[345.53,5,0],[400.25,5,0]]:
+    a=math.radians(angle)
+    cutter=Part.makeCylinder(r,100,V(x,0,0),V(0,-math.sin(a),math.cos(a)))
+    body=body.cut(cutter)
+assert body.isValid() and len(body.Solids)==1
+obj=doc.addObject("Part::Feature","Chanter")
+obj.Shape=body
+doc.recompute()
+if App.GuiUp:
+    import FreeCADGui as Gui
+    Gui.activeDocument().activeView().viewAxonometric()
+    Gui.activeDocument().activeView().fitAll()

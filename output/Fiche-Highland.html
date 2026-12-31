@@ -1,0 +1,526 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Relevé Highland · Atelier Chanter</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eff1ea;color:#193e37;font:15px/1.45 "Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+nav,section{margin:20px auto;max-width:920px;padding:24px 38px;background:white;border-radius:12px}
+nav{display:flex;flex-wrap:wrap;gap:12px;align-items:center;background:#123d36;color:white}
+nav strong{margin-right:auto}button,select,input,textarea{font:inherit;color:inherit;border:1px solid #bdcfc9;background:#f7fbfa;border-radius:5px;padding:6px;min-width:0;width:100%}
+button{width:auto;cursor:pointer;background:white;color:#174e43;font-weight:600;padding:9px 16px}
+button:hover{background:#dcefe5}#export{background:#fae3b7;color:#213e37}h1{font:30px Georgia;margin:5px 0 10px}
+h2{font-size:15px;margin:17px 0 7px}small,.top{font-weight:650;font-size:12px;letter-spacing:1.6px;color:#297966;text-transform:uppercase}
+.top{display:flex;justify-content:space-between;border-bottom:1px solid #9bb9a9;padding-bottom:7px}
+p{margin:7px 0;color:#425f57}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px 12px}
+label{font-weight:600;font-size:13px;display:block}input,textarea,select{margin-top:3px;font-weight:400}input[type=checkbox]{width:auto;accent-color:#146552}
+table{width:100%;border-collapse:collapse;white-space:nowrap}th,td{text-align:center;border-bottom:1px solid #dfe8e2;padding:4px 6px}
+th{background:#e8f0ed;font-size:12px}th:first-child,td:first-child{text-align:left}td input{margin:0;text-align:center;padding:4px;min-width:58px}
+td input[type=checkbox]{min-width:15px}table input{font-size:14px}td:first-child{width:22%;font-weight:600}
+.help{background:#f6f1e5;border-left:3px solid #b78a4d;padding:9px 14px;font-size:14px}
+.hole{height:16px;width:16px;border:1.5px solid #174b43;display:inline-block;border-radius:50%;background:#174b43;padding:0;vertical-align:middle;margin:0 2px}
+.hole[aria-pressed=true]{background:white}.hole:nth-child(1),.hole:nth-child(4){margin-right:8px}
+#tones td:first-child{width:12%}#tones td:nth-child(2){width:29%}.wide{overflow:auto}
+details{margin:14px 0;padding:12px;background:#edf5ef}summary{cursor:pointer;font-weight:600}
+#feedback{font-weight:600;margin:0;color:#fff4d6;flex-basis:100%}#feedback:empty{display:none}
+#notes{height:66px}footer{margin-top:16px;font-size:13px;color:#456359}a{color:inherit}
+@media screen and (max-width:680px){section,nav{padding:14px}.grid{grid-template-columns:1fr 1fr}.wide{overflow:auto}}
+@page{size:A4;margin:12mm 13mm}
+@media print{
+ nav,.screen,details{display:none!important}body{background:white;font:10pt/1.27 "Segoe UI",sans-serif}
+ section{margin:0;padding:0;max-width:none;break-after:page}section:last-of-type{break-after:auto}
+ *{print-color-adjust:exact}h1{font-size:21pt}h2{font-size:11pt;margin:11px 0 4px}p{margin:5px 0}
+ .grid{gap:4px 10px}label,th{font-size:9pt}input,select,textarea,td input{appearance:none;padding:2px 3px;height:7mm;font-size:10pt;background:white}
+ input[type=checkbox]{appearance:auto;width:4mm;height:4mm}input::-webkit-inner-spin-button{display:none}
+ th,td{padding:2px 4px}.help{font-size:9.5pt;padding:6px 9px}.wide{overflow:visible}
+ .hole{width:13px;height:13px}#tones td{padding:5px 4px}#notes{height:20mm}footer{font-size:9pt}
+}
+</style></head>
+<body>
+<nav><strong>Atelier Chanter</strong><button onclick="window.print()">Imprimer</button><button id="resume">Reprendre un relevé</button><input id="load" type="file" accept=".json" hidden><button id="export" form="survey">Exporter la fiche JSON</button><p id="feedback" role="alert"></p></nav>
+<form id="survey">
+<section>
+<div class="top"><span>Highland · Relevé d’atelier</span><span>01 / 02</span></div>
+<h1>Géométrie du chanter</h1>
+<div class="grid"><label style="grid-column:span 2">Instrument / facteur<input id="name" maxlength="90"></label><label>Date<input id="date" type="date"></label><label>Référence de l’anche<input id="reed" maxlength="60"></label></div>
+<p class="help"><b>Origine au pied, toutes les cotes en mm.</b> Mesure parallèlement à l’axe, depuis le plan de sortie de la perce jusqu’au centre de chaque trou. La longueur du corps s’arrête à l’épaulement, tenon exclu.</p>
+<h2>Corps et perce</h2>
+<div class="grid" id="body"></div>
+<p>Les champs marqués * sont indispensables pour créer le modèle. Laisse les autres vides si tu ne les connais pas. Le diamètre d’entrée se mesure sous le siège de l’anche.</p>
+<h2>Huit trous de jeu · H1 au dos, H2 à H8 en façade</h2>
+<div class="wide"><table><thead><tr><th>Trou</th><th>Depuis le pied *</th><th>Ø du trou *</th><th>Angle (°)</th></tr></thead><tbody id="holes"></tbody></table></div>
+<p>Mesure le passage libre. Si un trou est ovalisé, relève ses deux axes dans les observations. Pour le calcul, utilise le diamètre équivalent √(grand axe × petit axe).</p>
+<h2>Évents et montage</h2>
+<div id="mount" class="grid"></div>
+<p>Les deux évents sont opposés à ±90°. Complète les quatre cotes du montage pour utiliser l’insertion.</p>
+<div class="grid"><label>Insertion si connue (mm)<input type="number" id="insertion" min="0" max="80" step="0.01"></label>
+<p style="grid-column:span 3">Marque la ligature au bord du siège. Mesure du trait au bout du tube côté chanter. Si tu ignores cette cote, laisse-la vide et utilise ce trait comme zéro. L’application estimera l’insertion.</p></div>
+<h2>Profil intérieur facultatif · quatre stations entre le pied et l’épaulement</h2>
+<div class="wide"><table><thead><tr><th>Station</th><th>1</th><th>2</th><th>3</th><th>4</th></tr></thead><tbody id="stations"></tbody></table></div>
+<footer>Sans station, le modèle relie les deux diamètres par un cône. La paroi est supposée constante. Si les valeurs manquent, il utilise provisoirement 4 mm à l’entrée, 20 mm au pied et 4 mm de paroi.</footer>
+</section>
+<section>
+<div class="top"><span>Highland · Relevé acoustique</span><span>02 / 02</span></div>
+<h1>Fréquence par doigté</h1>
+<div class="grid" id="conditions"></div>
+<p class="help"><b>Note la fréquence du son en Hz.</b> La valeur de référence de l’accordeur, souvent 440 Hz, sert à identifier les notes. Ne la reporte pas dans les prises. Pour un Highland en Si♭, le Low A de concert vaut environ 466,16 Hz.</p>
+<p>Stabilise l’instrument à sa température de jeu. Isole le chanter des bourdons si possible. Tiens chaque note quelques secondes à pression régulière. Une prise suffit pour commencer. Le Low A cible est facultatif et vaut par défaut 466,16 Hz, indépendamment du réglage de l’accordeur.</p>
+<h2>Neuf doigtés · ● fermé &nbsp; ○ ouvert</h2>
+<p>Lecture de gauche à droite, du pouce H1 vers H8. <span class="screen">Clique sur les cercles pour adapter le doigté.</span> Les évents restent ouverts. Les lignes « Test » servent à contrôler le résultat après ajustement.</p>
+<div class="wide"><table id="tones"><thead><tr><th>Note écrite</th><th>H1 · H2–4 · H5–8</th><th>Hz 1</th><th>Hz 2</th><th>Hz 3</th><th>Test</th></tr></thead><tbody id="notesTable"></tbody></table></div>
+<details><summary>Mon accordeur indique une note et des cents · convertir en Hz</summary>
+<p>Utilise le mode chromatique, sans transposition, en tempérament égal. Sélectionne la note réellement affichée par l’accordeur, avec son octave internationale. Un La à 440 Hz correspond à La4.</p>
+<div class="grid"><label>Note affichée<select id="chromatic"></select></label><label>Écart en cents<input id="cents" type="number" step="any" min="-100" max="100" value="0"></label><label>Doigté<select id="target"></select></label><label>Prise<select id="take"><option>1</option><option>2</option><option>3</option></select></label></div>
+<p><strong id="converted"></strong> &nbsp; <button type="button" id="copy">Reporter dans le tableau</button></p></details>
+<h2>Anche double · mesures facultatives en mm</h2>
+<div id="reedDims" class="grid"></div>
+<p>Le tube désigne le petit conduit métallique de l’anche. Le diamètre amont se mesure du côté des lamelles. L’ouverture correspond à l’écartement au repos.</p>
+<label>Observations · ruban, humidité, état de l’anche, particularités<textarea maxlength="1500" id="notes"></textarea></label>
+<h2>Pour calibrer</h2>
+<p>Exporte le JSON, puis ouvre <b>Mesures et calibration → Importer une fiche JSON</b>. Commence par ajuster le volume interne seul. Garde des notes de contrôle et compare les erreurs avant et après.</p>
+<footer>La température, la pression et l’anche sont communes aux trois prises. Si elles changent, prépare un nouveau relevé. À défaut de mesure, le modèle suppose 20 °C et 5 kPa. Les cotes inconnues de l’anche reprennent le profil Highland de départ.</footer>
+</section></form>
+<nav><strong>Relevé Highland · hors ligne</strong><button form="survey">Exporter la fiche JSON</button></nav>
+<script>
+"use strict";
+// Units: mm, Hz. Holes ordered from the foot towards the head.
+const families = [
+ // name, inlet, outlet, wall, hole, equivalent head length, lowest MIDI, scale
+ ["Flûte irlandaise",19,15,4,9,38,62,0],
+ ["Bombarde",5,26,5,8,24,70,0],
+ ["Biniou kozh",3,13,3,5,12,82,0],
+ ["Great Highland Bagpipe",4,20,4,7,24,68,0],
+ ["Scottish smallpipe",5,5,4,5,13,55,0],
+ ["Reelpipe",4,18,4,7,22,67,0],
+ ["Tin whistle",12,12,1.5,6,25,74,0],
+ ["Low whistle",22,22,2,10,42,62,0],
+ ["Practice chanter",5.5,5.5,4,4.5,15,56,0]
+];
+const scales=[["Majeure",0,2,4,5,7,9,11,12],["Mixolydienne",0,2,4,5,7,9,10,12],["Dorienne",0,2,3,5,7,9,10,12],["Mineure naturelle",0,2,3,5,7,8,10,12],["Pentatonique majeure",0,2,4,7,9,12]];
+const speed=m=>331300*Math.sqrt(1+m.temp/273.15);
+const radius=(m,x)=>(m.a+(m.b-m.a)*x/m.L)/2;
+const target=(m,n)=>m.pitch*2**((m.base+scales[m.scale][n+1]-69)/12);
+const cents=(f,t)=>1200*Math.log2(f/t);
+function preset(type){
+ const [,a,b,w,d,h,base,scale]=families[type];
+ return {type,a,b,w,d,h,base,scale,temp:20,pitch:440,L:300,holes:[]}
+}
+// Pressure p and imaginary volume flow q = rho*c*Im(U)/pi.
+// Propagate r*p and (r*p)'/k exactly across each linear taper.
+function residual(m,f,open){
+ const k=2*Math.PI*f/speed(m), slope=(m.b-m.a)/(2*m.L);
+ let x=m.L,r=m.b/2,p=Math.sin(.61*r*k),q=-r*r*Math.cos(.61*r*k);
+ for(let i=0;i<=m.holes.length;i++){
+  const hole=m.holes[i], y=hole?hole.x:0, l=radius(m,y);
+  const c=Math.cos(k*(x-y)),s=Math.sin(k*(x-y)),v=q/r+slope*p/k;
+  const u=r*p;
+  p=(c*u-s*v)/l;
+  q=l*(s*u+c*v-slope*p/k);
+  r=l;x=y;
+  if(hole){
+   const t=hole.d/2;
+   const opened=Array.isArray(open)?open[i]:i<open;
+   q+=p*t*t*(opened?-1/Math.tan(k*(m.w+(.82+.6*(1-t/r))*t)):Math.tan(k*m.w));
+  }
+ }
+ // Equivalent cylindrical head, open for flute, rigid for reed.
+ const z=k*m.h;
+ return m.type===0?p*Math.cos(z)-q/(r*r)*Math.sin(z):q*Math.cos(z)+p*r*r*Math.sin(z);
+}
+function resonance(m,n,mode=1){
+ const step=speed(m)/(48*(m.L+m.h));
+ let lo=1, prev=residual(m,lo,n);
+ const limit=Math.min(12000,speed(m)/(4*Math.max(m.w,...m.holes.map(t=>t.d*.72+m.w))));
+ for(let hi=lo+step;hi<limit;hi+=step){
+  const next=residual(m,hi,n);
+  if(prev*next<=0 && --mode===0){
+   let a=lo,b=hi;
+   for(let j=0;j<28;j++){
+    const mid=(a+b)/2;
+    if(prev*residual(m,mid,n)>0)a=mid;else b=mid;
+   }
+   return (a+b)/2;
+  }
+  prev=next;lo=hi;
+ }
+ return NaN;
+}
+function design(m){
+ const N=scales[m.scale].length-2;
+ const gap=m.d+2,edge=m.d/2+3,min=2*edge+(N-1)*gap+1;
+ function seed(L){
+  m.L=L;
+  m.holes=Array.from({length:N},(_,i)=>({x:L*(1-.59*(i+1)/N),d:+(m.d*(scales[m.scale][i+2]-scales[m.scale][i+1]===1?.59:1)).toFixed(2)}));
+ }
+ let low=min, high=2400;
+ for(let j=0;j<24;j++){
+  const L=(low+high)/2;seed(L);
+  if(resonance(m,0)>target(m,0))low=L;else high=L;
+ }
+ seed(high);
+ // Coordinate sweeps include closed cavities and the downstream open lattice.
+ for(let pass=0;pass<8;pass++){
+  let a=min,b=2400;
+  const fractions=m.holes.map(t=>t.x/m.L);
+  for(let j=0;j<22;j++){
+   m.L=(a+b)/2;m.holes.forEach((t,i)=>t.x=fractions[i]*m.L);
+   if(resonance(m,0)>target(m,0))a=m.L;else b=m.L;
+  }
+  for(let i=0;i<N;i++){
+   const hole=m.holes[i];
+   a=edge+gap*(N-i-1);
+   b=i?m.holes[i-1].x-gap:m.L-edge;
+   for(let j=0;j<19;j++){
+    hole.x=(a+b)/2;
+    if(resonance(m,i+1)>target(m,i+1))a=hole.x;else b=hole.x;
+   }
+   hole.x=Math.max(a,Math.min(b,hole.x));
+  }
+ }
+ m.L=+m.L.toFixed(2);m.holes.forEach(t=>t.x=+t.x.toFixed(2));
+ return m;
+}
+
+if(typeof module!=="undefined") module.exports={preset,design,resonance,target,cents,speed};
+
+</script><script>
+"use strict";
+// All geometry in mm. Positive x from head to foot. Masks: true = open.
+scales.push(["Écossaise · Sol–La",0,2,4,6,7,9,11,12,14]);
+const round=x=>Math.round(x*100)/100;
+function source(type){
+ const [,a,,,,h]=families[type],small=type===2;
+ if(type===6||type===7){
+  const low=type===7;
+  return {...source(0),kind:"whistle",length:h,window:low?12:8,cut:low?6:4,
+   channel:low?1.3:.9,windway:low?29:22,lip:low?2:1.5,stop:low?3:2,cover:0};
+ }
+ if(type===8)return {...source(4),length:15,tip:3.5,pressure:2.4,closure:6,width:7,gap:.45,volume:65,area:14};
+ return {kind:type?"reed":"flute",length:type===3?17:type?h:42,tip:type?round(a*.68):3,
+ width:small?6:10,gap:small?.45:.7,area:small?9:type===3?8:22,closure:12,
+ pressure:5,fr:small?3800:2500,Q:3,cd:.65,volume:small?35:type===3?80:100,
+ port:round(Math.min(11,a*.62)),stop:17,lip:3,cover:25};
+}
+function chart(m,style){
+ const steps=scales[m.scale].slice(1);
+ const scot=["00000000","00000001","00000011","00000110","00001110","00010001","00110001","01110001","11100001"];
+ const n=style==="scot"?8:style==="open"?6:steps.length-1;
+ m.style=style;
+ m.rows=steps.map((s,i)=>{
+  const j=style==="open"&&s===12?0:Math.min(i,n);
+  const mask=style==="scot"?Array.from(scot[j],v=>v==="1"):Array.from({length:n},(_,k)=>k>=n-j);
+  return {s,mask,mode:style==="open"&&s===12?2:1,offset:0};
+ });
+ return n;
+}
+function instrument(type){
+ const m=preset(type);
+ m.head=source(type);m.nodes=[];m.reach=35;m.minGap=12;
+ // Illustrative profiles fitted to the octave of the default head, not measured bores.
+ if(type===1||type===2)m.nodes.push({u:.4,d:type===1?14.8:9.68});
+ const scot=[3,4,5,8].includes(type);
+ if(type===3)m.tuning="harmonic";
+ if(scot)m.scale=5;
+ if(type===3||type===8){
+  m.mount={length:20,diameter:type===3?11:12,depth:13,mouth:7};
+  m.vents=[{back:18,d:type===3?5:3,angle:90,pair:true}];
+ }
+ chart(m,scot?"scot":"open");
+ return solve(m);
+}
+const tenon=m=>m.mount?m.mount.length-m.mount.depth:0;
+// Insertion measured from the mouth of the seat to the outlet of the staple.
+// Old projects assumed full seating. The staple outlet retains its own bore
+// at the step into the unfilled frustum, with continuous pressure and flow.
+const provisionalDepth=max=>round(max-Math.min(max/2,1));
+const insertion=m=>m.mount?(m.mount.insertion??m.mount.depth):0;
+function seatAir(m){
+ const t=m.mount,free=t&&m.head.kind==="reed"?t.depth-insertion(m):0;
+ return {free,r:(m.a+(free?(t.mouth-m.a)*free/t.depth:0))/2};
+}
+const vents=m=>(m.vents||[]).flatMap((t,j)=>[t.angle,...(t.pair?[t.angle-180]:[])].map(angle=>({x:round(m.L-t.back),d:t.d,angle,vent:j})));
+const openings=m=>[...m.holes,...vents(m)].sort((a,b)=>a.x-b.x);
+const windowArea=h=>h.kind==="whistle"?h.window*h.cut:Math.PI*(h.port/2)**2*(1-h.cover/100);
+const endRadius=h=>Math.sqrt(windowArea(h)/Math.PI);
+const endStop=h=>h.kind==="whistle"?h.cut/2:h.stop;
+const endLength=h=>h.lip+(h.kind==="whistle"?.6*endRadius(h):.3*h.port);
+function clearance(m){
+ const holes=[...m.holes,...(m.vents||[]).map(t=>({x:m.L-t.back,d:t.d}))].sort((a,b)=>a.x-b.x);
+ return holes.every((t,i)=>t.x>t.d/2&&t.x+t.d/2<m.L&&(!i||t.x-holes[i-1].x>(t.d+holes[i-1].d)/2+.01));
+}
+function profile(m){
+ return [{x:0,d:m.a},...m.nodes.map(t=>({x:t.u*m.L,d:t.d})),{x:m.L,d:m.b}];
+}
+function bore(m,x){
+ const pts=profile(m);
+ for(let i=1;i<pts.length;i++){
+  const p=pts[i-1],q=pts[i];
+  if(x<=q.x)return p.d+(q.d-p.d)*(x-p.x)/(q.x-p.x);
+ }
+ return m.b;
+}
+// Degrees measured from the written low G. Ratios relative to low A.
+const ratios={
+ harmonic:[[7,8],[1,1],[9,8],[5,4],[4,3],[3,2],[5,3],[7,4],[2,1]],
+ macneill:[[8,9],[1,1],[9,8],[5,4],[27,20],[3,2],[5,3],[9,5],[2,1]]
+};
+const lowA=m=>m.lowA??m.pitch*2**((m.base+2-69)/12);
+function ratioFor(m,row){
+ const degree=scales[5].indexOf(row.s,1)-1;
+ return m.scale===5?ratios[m.tuning]?.[degree]:null;
+}
+function goal(m,row){
+ const r=ratioFor(m,row);
+ const nominal=m.scale===5?lowA(m)*(r?r[0]/r[1]:2**((row.s-2)/12)):m.pitch*2**((m.base+row.s-69)/12);
+ return nominal*2**(row.offset/1200);
+}
+function airflow(h){
+ const ratio=h.pressure/h.closure;
+ const gap=h.gap*Math.max(0,1-ratio);
+ return {gap,flow:h.cd*h.width*gap*Math.sqrt(2*h.pressure*1000/1.204)}; // ml/s
+}
+function compile(m,passive=false){
+ const h=m.head,c=speed(m);
+ const seg=[...m.nodes.map(t=>({x:t.u*m.L,d:t.d})),...[...m.holes,...vents(m)].map((t,i)=>({x:t.x,d:bore(m,t.x),i,t})),{x:0,d:m.a}].sort((a,b)=>b.x-a.x);
+ let x=m.L,r=m.b/2;
+ for(const g of seg){
+  g.R=r;g.l=x-g.x;g.r=g.d/2;g.s=g.l?(r-g.r)/g.l:0;
+  if(g.t){
+   const b=g.t.d/2;
+   g.area=b*b;g.len=m.w+b*(.82+.6*Math.max(0,1-b/g.r));
+  }
+  x=g.x;r=g.r;
+ }
+ const reed=h.kind==="reed", flow=airflow(h).flow;
+ const air=1.204*c/1000, area=windowArea(h)/Math.PI;
+ const end=endLength(h)+.82*Math.sqrt(area);
+ const extra=reed?h.tip/2:r;
+ if(tenon(m))seg.push({R:r,r,l:tenon(m),s:0});
+ const seat=seatAir(m);
+ if(seat.free>0)seg.push({R:r,r:seat.r,l:seat.free,s:(r-seat.r)/seat.free});
+ seg.push({R:r,r:extra,l:h.length,s:(r-extra)/h.length});
+ const limit=Math.min(12000,c/(4.05*Math.max(...seg.map(g=>g.len||0),reed?1:Math.max(h.stop,end))));
+ // exp(i wt), q = rho*c*Im(U)/pi, pressure real at the source plane.
+ function residual(f,mask){
+  const k=2*Math.PI*f/c;
+  let p=Math.sin(.61*m.b/2*k),q=-(m.b*m.b/4)*Math.cos(.61*m.b/2*k);
+  for(const g of seg){
+   const C=Math.cos(k*g.l),S=Math.sin(k*g.l),v=q/g.R+g.s*p/k,u=g.R*p;
+   p=(C*u-S*v)/g.r;
+   q=g.r*(S*u+C*v-g.s*p/k);
+   if(g.t)q+=p*g.area*(g.t.vent!==undefined||mask[g.i]?-1/Math.tan(k*g.len):Math.tan(k*m.w));
+  }
+  if(!reed)return q+p*(r*r*Math.tan(k*endStop(h))-area/Math.tan(k*end));
+  // Linearised Bernoulli valve and moving blades. Pressure in Pa, flow in ml/s.
+  const a=1-(f/h.fr)**2,b=f/(h.fr*h.Q),den=a*a+b*b;
+  const motion=2*Math.PI*f*h.area*h.gap*.001/(1000*h.closure);
+  const valve=h.pressure<h.closure?flow/(1000*(h.closure-h.pressure)):0;
+  const reactive=!passive&&h.pressure<h.closure?air*(motion*a+valve*b)/(Math.PI*den):0;
+  return q+p*(k*h.volume/Math.PI+reactive);
+ }
+ return (mask,mode=1)=>{
+  const step=c/(48*(m.L+h.length+(reed?0:h.stop)));
+  let prev=residual(1,mask);
+  for(let f=1+step;f<limit;f+=step){
+   const y=residual(f,mask);
+   if(y*prev<=0&&--mode===0){
+    let lo=f-step,hi=f;
+    for(let i=0;i<21;i++){
+     const mid=(lo+hi)/2;
+     if(residual(mid,mask)*prev>0)lo=mid;else hi=mid;
+    }
+    return (lo+hi)/2;
+   }
+   prev=y;
+  }
+  return NaN;
+ };
+}
+function quickRows(m){
+ const find=compile(m);
+ return m.rows.map(row=>{
+  const t=goal(m,row),f=find(row.mask,row.mode);
+  return {...row,t,f,e:cents(f,t)};
+ });
+}
+function solve(m){
+ const n=m.rows[0].mask.length,g=m.d+1.5,edge=m.d/2+3;
+ const foot=Math.max(0,...(m.vents||[]).map(t=>t.back+t.d/2));
+ const angles=m.holes.map(t=>t.angle);
+ let lo=2*edge+(n-1)*g+1+foot,hi=2400;
+ for(let j=0;j<20;j++){
+  m.L=round((lo+hi)/2);
+  m.holes=Array.from({length:n},(_,i)=>{
+   const x=edge+i*g+(m.L-foot-2*edge-(n-1)*g)*(.32+.6*i/n);
+   const half=m.rows[n-i]?.s-m.rows[n-i-1]?.s===1;
+   return {x:round(x),d:round(Math.min(m.d*(half?.64:1),bore(m,x)*.9)),angle:m.style==="scot"&&i===0?180:(angles.length===n?angles[i]:0)};
+  });
+  const row=m.rows[0];
+  if(compile(m)(row.mask,row.mode)>goal(m,row))lo=m.L;else hi=m.L;
+ }
+ // Seed each first vent from its own target. Never reorder physical holes.
+ for(let pass=0;pass<4;pass++)for(let i=n-1;i>=0;i--){
+  const row=m.rows.find(t=>t.mask.indexOf(true)===i);
+  if(!row)continue;
+  const t=m.holes[i];
+  let a=i?m.holes[i-1].x+g:edge,b=i===n-1?m.L-edge-foot:m.holes[i+1].x-g;
+  if(b<=a)continue;
+  for(let j=0;j<13;j++){
+   t.x=round((a+b)/2);
+   if(compile(m)(row.mask,row.mode)>goal(m,row))a=t.x;else b=t.x;
+  }
+ }
+ for(const t of m.holes)t.d=round(Math.min(t.d,.94*bore(m,t.x)));
+ refine(m,false);
+ return correctDesign(m,false);
+}
+function refine(m,ergo){
+ const score=()=>{
+  if(!clearance(m))return Infinity;
+  let cost=0;
+  for(const {e} of quickRows(m))cost+=Number.isFinite(e)?Math.min(1e6,e*e):2e6;
+  for(let i=0;i<m.holes.length;i++){
+   const h=m.holes[i],p=m.holes[i-1];
+   if(h.d>=bore(m,h.x))return Infinity;
+   if(h.x<h.d/2+1||h.x>m.L-h.d/2-1||p&&h.x-p.x<(h.d+p.d)/2+1)return Infinity;
+   if(ergo&&p){
+    const arc=Math.sin((h.angle-p.angle)*Math.PI/360)*(bore(m,h.x)+2*m.w);
+    const dist=Math.hypot(h.x-p.x,arc);
+    cost+=18*(Math.max(0,dist-m.reach)**2+Math.max(0,m.minGap-dist)**2);
+   }
+  }
+  return cost;
+ };
+ let best=score();
+ const vars=[[m,"L"],...m.holes.flatMap(t=>[[t,"x"],[t,"d"]])];
+ for(const step of [8,4,2,1,.5,.2,.08])for(const [obj,key] of vars){
+  const old=obj[key];let chosen=old;
+  for(const sign of [-1,1]){
+   obj[key]=round(old+sign*step*(key==="d"?.22:1));
+   if(key==="d"&&(obj.d<1||obj.d>Math.min(m.d,bore(m,obj.x)*.97)))continue;
+   const val=score();
+   if(val<best){best=val;chosen=obj[key]}
+  }
+  obj[key]=chosen;
+ }
+ return m;
+}
+
+</script><script>
+"use strict";
+const el=id=>document.getElementById(id);
+const model=preset(3);
+model.scale=5;
+chart(model,"scot");
+const names=["Low G","Low A","B","C♯","D","E","F♯","High G","High A"];
+const box=(id,min,max,value="",required=false,step=".01")=>`<input aria-label="${id}" id="${id}" type="number" step="${step}" min="${min}" max="${max}" value="${value}" ${required?"required":""}>`;
+const group=(key,values)=>el(key).insertAdjacentHTML("beforeend",values.map(([label,...args])=>`<label>${label}${box(...args)}</label>`).join(""));
+group("body",[["Longueur du corps *","L",20,2400,"",true],["Ø intérieur entrée","a",2,35],["Ø intérieur pied","b",2,45],["Paroi moyenne","w",1,12]]);
+el("holes").innerHTML=["Pouce","Index haut","Majeur haut","Annulaire haut","Index bas","Majeur bas","Annulaire bas","Auriculaire"].map((n,i)=>`<tr><td>H${i+1} · ${n}</td><td>${box("x"+i,.1,2400,"",true)}</td><td>${box("d"+i,.3,25,"",true)}</td><td>${box("angle"+i,-180,180,i?0:180,true)}</td></tr>`).join("");
+el("mount").innerHTML='<label>Évents<select id="vent"><option value="pair">Paire opposée</option><option value="single">Un seul</option><option value="none">Aucun</option></select></label>';
+group("mount",[["Centre depuis le pied","back",.1,2400],["Ø évent","ventD",.3,25],["Angle du premier (°)","ventA",-180,180,90],["Longueur tenon","tenonL",3,80],["Ø tenon","tenonD",2,70],["Profondeur siège","seatL",1,80],["Ø bouche du siège","seatD",2,55]]);
+el("stations").innerHTML=["Depuis le pied","Ø intérieur"].map((label,j)=>`<tr><td>${label}</td>${[0,1,2,3].map(i=>`<td>${box((j?"dia":"pos")+i,j?1:.1,j?90:2400)}</td>`).join("")}</tr>`).join("");
+group("conditions",[["Air dans le tube (°C)","temp",0,40],["Pression de jeu (kPa)","pressure",.1,70],["La4 accordeur (Hz)","tuner",350,550,440,true],["Low A cible (Hz)","lowA",50,2500]]);
+group("reedDims",[["Longueur du tube","length",2,120],["Ø amont du tube","tip",.5,30],["Largeur des lames","width",1,35],["Ouverture au repos","gap",.05,4]]);
+el("notesTable").innerHTML=model.rows.map((r,i)=>`<tr><td>${names[i]}</td><td>${r.mask.map((v,j)=>`<button type="button" class="hole" id="mask${i}_${j}" aria-label="${names[i]} H${j+1} ouvert" aria-pressed="${v}"></button>`).join("")}</td>${[1,2,3].map(j=>`<td>${box("freq"+i+"_"+j,30,12000,"",false,".001")}</td>`).join("")}<td><input id="test${i}" type="checkbox" ${[3,7].includes(i)?"checked":""}></td></tr>`).join("");
+document.querySelectorAll(".hole").forEach(b=>b.onclick=()=>b.setAttribute("aria-pressed",b.getAttribute("aria-pressed")!=="true"));
+el("target").innerHTML=names.map((n,i)=>`<option value="${i}">${n}</option>`).join("");el("target").value=1;
+el("chromatic").innerHTML=Array.from({length:61},(_,i)=>{
+ const midi=i+36;
+ return `<option value="${midi}">${["Do","Do♯","Ré","Mi♭","Mi","Fa","Fa♯","Sol","La♭","La","Si♭","Si"][midi%12]}${Math.floor(midi/12)-1}</option>`;
+}).join("");el("chromatic").value=70;
+const val=(id,fallback=null)=>el(id).value===""?fallback:+el(id).value;
+function convert(){
+ const hz=val("tuner")*2**((val("chromatic")-69+val("cents")/100)/12);
+ el("converted").textContent=hz.toFixed(3).replace(".",",")+" Hz";return hz;
+}
+for(const id of ["chromatic","tuner","cents"])el(id).oninput=convert;
+convert();
+el("copy").onclick=()=>{if(el("tuner").reportValidity()&&el("cents").reportValidity())el("freq"+val("target")+"_"+val("take")).value=convert().toFixed(3)};
+const controls=[...el("survey").querySelectorAll("input,textarea,select,.hole")];
+function snapshot(){
+ return Object.fromEntries(controls.map(e=>[e.id,e.type==="checkbox"?e.checked:e.classList.contains("hole")?e.getAttribute("aria-pressed"):e.value]));
+}
+function restore(values){
+ for(const e of controls){
+  const v=values[e.id];if(v===undefined)continue;
+  if(e.type==="checkbox")e.checked=v===true;
+  else if(e.classList.contains("hole"))e.setAttribute("aria-pressed",String(v==="true"));
+  else if(typeof v==="string")e.value=v;
+ }
+ convert();
+}
+const fail=msg=>{throw Error(msg)};
+function buildSurvey(){
+ const m=structuredClone(model);
+ m.head=source(3);m.tuning="harmonic";m.nodes=[];m.vents=[];m.mount=null;m.minGap=12;m.reach=35;
+ m.L=val("L");m.temp=val("temp",20);
+ const missing=[];
+ function read(key,target,description){
+  if(val(key)===null)missing.push(description);else target[key]=val(key);
+ }
+ for(const [k,n] of [["a","Ø entrée"],["b","Ø pied"],["w","paroi"]])read(k,m,n);
+ for(const [k,n] of [["pressure","pression"],["length","tube d’anche"],["tip","Ø amont"],["width","largeur des lames"],["gap","ouverture"]])read(k,m.head,n);
+ if(val("temp")===null)missing.push("température");
+ if(val("lowA")!==null)m.lowA=val("lowA");
+ const holes=Array.from({length:8},(_,i)=>({i,x:round(m.L-val("x"+i)),d:val("d"+i),angle:val("angle"+i)})).sort((a,b)=>a.x-b.x);
+ m.holes=holes.map(({x,d,angle})=>({x,d,angle}));
+ m.d=Math.min(16,Math.max(2,...m.holes.map(t=>t.d)));
+ if(el("vent").value!=="none"){
+  if(!val("back")||!val("ventD")||val("ventA")===null)fail("Complète les évents ou sélectionne « Aucun » si le chanter n’en possède pas.");
+  m.vents=[{back:val("back"),d:val("ventD"),angle:val("ventA"),pair:el("vent").value==="pair"}];
+ }
+ if(!clearance(m))fail("Vérifie que les trous et évents ne dépassent pas le corps et ne se chevauchent pas axialement. Le modèle actuel exige des stations séparées.");
+ for(let i=0;i<4;i++){
+  const p=val("pos"+i),d=val("dia"+i);
+  if(p===null&&d===null)continue;
+  if(!p||!d||p>=m.L||m.nodes.some(t=>t.u===1-p/m.L))fail("Chaque station doit comporter une cote unique entre les extrémités et son diamètre.");
+  m.nodes.push({u:1-p/m.L,d});
+ }
+ m.nodes.sort((a,b)=>a.u-b.u);
+ const dims=["tenonL","tenonD","seatL","seatD"].map(k=>val(k));
+ if(dims.some(Boolean)){
+  const [length,diameter,depth,mouth]=dims;
+  if(!dims.every(Boolean)||depth>length||mouth<m.a||diameter<mouth+1)fail("Vérifie les quatre cotes de montage. Le siège doit tenir dans le tenon avec au moins 0,5 mm de paroi.");
+  const measured=val("insertion");
+  const max=Math.min(depth,m.head.length);
+  if(measured>max)fail("L’insertion ne peut dépasser ni la profondeur du siège ni la longueur du tube d’anche.");
+  const d=measured??provisionalDepth(max);
+  if(measured===null)missing.push("insertion estimée à "+d+" mm, modifiable dans Régler l’anche");
+  m.mount={length,diameter,depth,mouth,insertion:d,estimated:measured===null,datum:d};
+ }else if(val("insertion")!==null)fail("Complète les quatre cotes de montage pour utiliser l’insertion.");
+ else missing.push("tenon omis");
+ const points=[];
+ m.rows.forEach((r,i)=>{
+  r.mask=holes.map(t=>el("mask"+i+"_"+t.i).getAttribute("aria-pressed")==="true");
+  for(let j=1;j<=3;j++){
+   const hz=val("freq"+i+"_"+j);
+   if(hz!==null||j===1&&val("freq"+i+"_2")===null&&val("freq"+i+"_3")===null)
+    points.push({i,hz,pressure:m.head.pressure,temp:m.temp,test:el("test"+i).checked,take:j,...(m.mount?{insertion:insertion(m)}:{})});
+  }
+ });
+ m.lab={id:JSON.stringify([m.base,m.rows.map(r=>[r.s,r.mode,r.mask])]),kind:"reed",points};
+ m.survey={version:1,fields:snapshot(),missing};
+ return m;
+}
+function message(text){el("feedback").textContent=text;el("feedback").scrollIntoView({block:"center"})}
+el("survey").onsubmit=e=>{
+ e.preventDefault();
+ try{
+  const m=buildSurvey();
+  const link=document.createElement("a");
+  link.href=URL.createObjectURL(new Blob([JSON.stringify(m,null,2)],{type:"application/json"}));
+  link.download="Releve-Highland.json";link.click();setTimeout(()=>URL.revokeObjectURL(link.href),4000);
+  message("Projet exporté avec "+m.lab.points.filter(p=>p.hz!==null).length+" mesures. Ouvre Mesures et calibration → Importer une fiche JSON. "+(m.survey.missing.length?"Hypothèses de départ pour "+m.survey.missing.join(", ")+".":""));
+ }catch(error){message(error.message)}
+};
+el("resume").onclick=()=>el("load").click();
+el("load").onchange=async e=>{
+ try{
+  const file=e.target.files[0];if(file.size>500000)fail();
+  const data=JSON.parse(await file.text());
+  if(data.survey?.version!==1||!data.survey.fields)fail();
+  restore(data.survey.fields);message("Relevé initial restauré. Les ajustements faits ensuite dans le laboratoire restent dans le projet.");
+ }catch{message("Fichier incompatible. Choisis une fiche JSON exportée ici.")}
+};
+
+</script>
+</body></html>

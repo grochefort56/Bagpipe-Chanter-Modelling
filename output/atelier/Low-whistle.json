@@ -1,0 +1,177 @@
+{
+  "type": 7,
+  "a": 22,
+  "b": 22,
+  "w": 2,
+  "d": 10,
+  "h": 42,
+  "base": 62,
+  "scale": 0,
+  "temp": 20,
+  "pitch": 440,
+  "L": 485.3,
+  "holes": [
+    {
+      "x": 197.08,
+      "d": 9.98,
+      "angle": 0
+    },
+    {
+      "x": 233.48,
+      "d": 10,
+      "angle": 0
+    },
+    {
+      "x": 274.41,
+      "d": 10,
+      "angle": 0
+    },
+    {
+      "x": 313.77,
+      "d": 6.44,
+      "angle": 0
+    },
+    {
+      "x": 345.53,
+      "d": 10,
+      "angle": 0
+    },
+    {
+      "x": 400.25,
+      "d": 10,
+      "angle": 0
+    }
+  ],
+  "head": {
+    "kind": "whistle",
+    "length": 42,
+    "tip": 3,
+    "width": 10,
+    "gap": 0.7,
+    "area": 22,
+    "closure": 12,
+    "pressure": 5,
+    "fr": 2500,
+    "Q": 3,
+    "cd": 0.65,
+    "volume": 100,
+    "port": 11,
+    "stop": 3,
+    "lip": 2,
+    "cover": 0,
+    "window": 12,
+    "cut": 6,
+    "channel": 1.3,
+    "windway": 29
+  },
+  "nodes": [],
+  "reach": 35,
+  "minGap": 12,
+  "style": "open",
+  "rows": [
+    {
+      "s": 0,
+      "mask": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "mode": 1,
+      "offset": 0
+    },
+    {
+      "s": 2,
+      "mask": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        true
+      ],
+      "mode": 1,
+      "offset": 0
+    },
+    {
+      "s": 4,
+      "mask": [
+        false,
+        false,
+        false,
+        false,
+        true,
+        true
+      ],
+      "mode": 1,
+      "offset": 0
+    },
+    {
+      "s": 5,
+      "mask": [
+        false,
+        false,
+        false,
+        true,
+        true,
+        true
+      ],
+      "mode": 1,
+      "offset": 0
+    },
+    {
+      "s": 7,
+      "mask": [
+        false,
+        false,
+        true,
+        true,
+        true,
+        true
+      ],
+      "mode": 1,
+      "offset": 0
+    },
+    {
+      "s": 9,
+      "mask": [
+        false,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "mode": 1,
+      "offset": 0
+    },
+    {
+      "s": 11,
+      "mask": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "mode": 1,
+      "offset": 0
+    },
+    {
+      "s": 12,
+      "mask": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "mode": 2,
+      "offset": 0
+    }
+  ]
+}

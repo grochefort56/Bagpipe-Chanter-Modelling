@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Relevé Highland · Atelier Chanter</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eff1ea;color:#193e37;font:15px/1.45 "Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+nav,section{margin:20px auto;max-width:920px;padding:24px 38px;background:white;border-radius:12px}
+nav{display:flex;flex-wrap:wrap;gap:12px;align-items:center;background:#123d36;color:white}
+nav strong{margin-right:auto}button,select,input,textarea{font:inherit;color:inherit;border:1px solid #bdcfc9;background:#f7fbfa;border-radius:5px;padding:6px;min-width:0;width:100%}
+button{width:auto;cursor:pointer;background:white;color:#174e43;font-weight:600;padding:9px 16px}
+button:hover{background:#dcefe5}#export{background:#fae3b7;color:#213e37}h1{font:30px Georgia;margin:5px 0 10px}
+h2{font-size:15px;margin:17px 0 7px}small,.top{font-weight:650;font-size:12px;letter-spacing:1.6px;color:#297966;text-transform:uppercase}
+.top{display:flex;justify-content:space-between;border-bottom:1px solid #9bb9a9;padding-bottom:7px}
+p{margin:7px 0;color:#425f57}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px 12px}
+label{font-weight:600;font-size:13px;display:block}input,textarea,select{margin-top:3px;font-weight:400}input[type=checkbox]{width:auto;accent-color:#146552}
+table{width:100%;border-collapse:collapse;white-space:nowrap}th,td{text-align:center;border-bottom:1px solid #dfe8e2;padding:4px 6px}
+th{background:#e8f0ed;font-size:12px}th:first-child,td:first-child{text-align:left}td input{margin:0;text-align:center;padding:4px;min-width:58px}
+td input[type=checkbox]{min-width:15px}table input{font-size:14px}td:first-child{width:22%;font-weight:600}
+.help{background:#f6f1e5;border-left:3px solid #b78a4d;padding:9px 14px;font-size:14px}
+.hole{height:16px;width:16px;border:1.5px solid #174b43;display:inline-block;border-radius:50%;background:#174b43;padding:0;vertical-align:middle;margin:0 2px}
+.hole[aria-pressed=true]{background:white}.hole:nth-child(1),.hole:nth-child(4){margin-right:8px}
+#tones td:first-child{width:12%}#tones td:nth-child(2){width:29%}.wide{overflow:auto}
+details{margin:14px 0;padding:12px;background:#edf5ef}summary{cursor:pointer;font-weight:600}
+#feedback{font-weight:600;margin:0;color:#fff4d6;flex-basis:100%}#feedback:empty{display:none}
+#notes{height:66px}footer{margin-top:16px;font-size:13px;color:#456359}a{color:inherit}
+@media screen and (max-width:680px){section,nav{padding:14px}.grid{grid-template-columns:1fr 1fr}.wide{overflow:auto}}
+@page{size:A4;margin:12mm 13mm}
+@media print{
+ nav,.screen,details{display:none!important}body{background:white;font:10pt/1.27 "Segoe UI",sans-serif}
+ section{margin:0;padding:0;max-width:none;break-after:page}section:last-of-type{break-after:auto}
+ *{print-color-adjust:exact}h1{font-size:21pt}h2{font-size:11pt;margin:11px 0 4px}p{margin:5px 0}
+ .grid{gap:4px 10px}label,th{font-size:9pt}input,select,textarea,td input{appearance:none;padding:2px 3px;height:7mm;font-size:10pt;background:white}
+ input[type=checkbox]{appearance:auto;width:4mm;height:4mm}input::-webkit-inner-spin-button{display:none}
+ th,td{padding:2px 4px}.help{font-size:9.5pt;padding:6px 9px}.wide{overflow:visible}
+ .hole{width:13px;height:13px}#tones td{padding:5px 4px}#notes{height:20mm}footer{font-size:9pt}
+}
+</style></head>
+<body>
+<nav><strong>Atelier Chanter</strong><button onclick="window.print()">Imprimer</button><button id="resume">Reprendre un relevé</button><input id="load" type="file" accept=".json" hidden><button id="export" form="survey">Exporter la fiche JSON</button><p id="feedback" role="alert"></p></nav>
+<form id="survey">
+<section>
+<div class="top"><span>Highland · Relevé d’atelier</span><span>01 / 02</span></div>
+<h1>Géométrie du chanter</h1>
+<div class="grid"><label style="grid-column:span 2">Instrument / facteur<input id="name" maxlength="90"></label><label>Date<input id="date" type="date"></label><label>Référence de l’anche<input id="reed" maxlength="60"></label></div>
+<p class="help"><b>Origine au pied, toutes les cotes en mm.</b> Mesure parallèlement à l’axe, depuis le plan de sortie de la perce jusqu’au centre de chaque trou. La longueur du corps s’arrête à l’épaulement, tenon exclu.</p>
+<h2>Corps et perce</h2>
+<div class="grid" id="body"></div>
+<p>Les champs marqués * sont indispensables pour créer le modèle. Laisse les autres vides si tu ne les connais pas. Le diamètre d’entrée se mesure sous le siège de l’anche.</p>
+<h2>Huit trous de jeu · H1 au dos, H2 à H8 en façade</h2>
+<div class="wide"><table><thead><tr><th>Trou</th><th>Depuis le pied *</th><th>Ø du trou *</th><th>Angle (°)</th></tr></thead><tbody id="holes"></tbody></table></div>
+<p>Mesure le passage libre. Si un trou est ovalisé, relève ses deux axes dans les observations. Pour le calcul, utilise le diamètre équivalent √(grand axe × petit axe).</p>
+<h2>Évents et montage</h2>
+<div id="mount" class="grid"></div>
+<p>Les deux évents sont opposés à ±90°. Complète les quatre cotes du montage pour utiliser l’insertion.</p>
+<div class="grid"><label>Insertion si connue (mm)<input type="number" id="insertion" min="0" max="80" step="0.01"></label>
+<p style="grid-column:span 3">Marque la ligature au bord du siège. Mesure du trait au bout du tube côté chanter. Si tu ignores cette cote, laisse-la vide et utilise ce trait comme zéro. L’application estimera l’insertion.</p></div>
+<h2>Profil intérieur facultatif · quatre stations entre le pied et l’épaulement</h2>
+<div class="wide"><table><thead><tr><th>Station</th><th>1</th><th>2</th><th>3</th><th>4</th></tr></thead><tbody id="stations"></tbody></table></div>
+<footer>Sans station, le modèle relie les deux diamètres par un cône. La paroi est supposée constante. Si les valeurs manquent, il utilise provisoirement 4 mm à l’entrée, 20 mm au pied et 4 mm de paroi.</footer>
+</section>
+<section>
+<div class="top"><span>Highland · Relevé acoustique</span><span>02 / 02</span></div>
+<h1>Fréquence par doigté</h1>
+<div class="grid" id="conditions"></div>
+<p class="help"><b>Note la fréquence du son en Hz.</b> La valeur de référence de l’accordeur, souvent 440 Hz, sert à identifier les notes. Ne la reporte pas dans les prises. Pour un Highland en Si♭, le Low A de concert vaut environ 466,16 Hz.</p>
+<p>Stabilise l’instrument à sa température de jeu. Isole le chanter des bourdons si possible. Tiens chaque note quelques secondes à pression régulière. Une prise suffit pour commencer. Le Low A cible est facultatif et vaut par défaut 466,16 Hz, indépendamment du réglage de l’accordeur.</p>
+<h2>Neuf doigtés · ● fermé &nbsp; ○ ouvert</h2>
+<p>Lecture de gauche à droite, du pouce H1 vers H8. <span class="screen">Clique sur les cercles pour adapter le doigté.</span> Les évents restent ouverts. Les lignes « Test » servent à contrôler le résultat après ajustement.</p>
+<div class="wide"><table id="tones"><thead><tr><th>Note écrite</th><th>H1 · H2–4 · H5–8</th><th>Hz 1</th><th>Hz 2</th><th>Hz 3</th><th>Test</th></tr></thead><tbody id="notesTable"></tbody></table></div>
+<details><summary>Mon accordeur indique une note et des cents · convertir en Hz</summary>
+<p>Utilise le mode chromatique, sans transposition, en tempérament égal. Sélectionne la note réellement affichée par l’accordeur, avec son octave internationale. Un La à 440 Hz correspond à La4.</p>
+<div class="grid"><label>Note affichée<select id="chromatic"></select></label><label>Écart en cents<input id="cents" type="number" step="any" min="-100" max="100" value="0"></label><label>Doigté<select id="target"></select></label><label>Prise<select id="take"><option>1</option><option>2</option><option>3</option></select></label></div>
+<p><strong id="converted"></strong> &nbsp; <button type="button" id="copy">Reporter dans le tableau</button></p></details>
+<h2>Anche double · mesures facultatives en mm</h2>
+<div id="reedDims" class="grid"></div>
+<p>Le tube désigne le petit conduit métallique de l’anche. Le diamètre amont se mesure du côté des lamelles. L’ouverture correspond à l’écartement au repos.</p>
+<label>Observations · ruban, humidité, état de l’anche, particularités<textarea maxlength="1500" id="notes"></textarea></label>
+<h2>Pour calibrer</h2>
+<p>Exporte le JSON, puis ouvre <b>Mesures et calibration → Importer une fiche JSON</b>. Commence par ajuster le volume interne seul. Garde des notes de contrôle et compare les erreurs avant et après.</p>
+<footer>La température, la pression et l’anche sont communes aux trois prises. Si elles changent, prépare un nouveau relevé. À défaut de mesure, le modèle suppose 20 °C et 5 kPa. Les cotes inconnues de l’anche reprennent le profil Highland de départ.</footer>
+</section></form>
+<nav><a href="index.html">Ouvrir Atelier Chanter</a><button form="survey">Exporter la fiche JSON</button></nav>
+<script src="physics.js"></script><script src="engine.js"></script><script src="releve.js"></script>
+</body></html>

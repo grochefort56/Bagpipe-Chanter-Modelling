@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Atelier Chanter</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="vendor/katex/dist/katex.min.css">
+<script src="vendor/katex/dist/katex.min.js"></script>
+<header><div class="wrap"><b><svg width="35" height="32" viewBox="0 0 35 32" stroke="#eac28a" stroke-width="3" stroke-linecap="round"><path d="M3 13v6M10 6v20M17 2v28M24 9v14M31 13v6"/></svg>Atelier Chanter</b><small>ACOUSTIQUE DES VENTS</small><button onclick="window.print()">Imprimer / PDF</button></div></header>
+<main class="wrap">
+<aside>
+<button id="home">Accueil de l’atelier</button>
+<label>Charger un profil de départ<select id="type"></select></label>
+<nav id="tabs" aria-label="Outils de l’atelier"></nav>
+</aside>
+<article>
+<div class="row" id="projectBar"><div><div class="tag" id="subtitle"></div><h1 id="title"></h1></div><button id="save">Exporter CSV ↓</button></div>
+<div id="notice"></div>
+<section id="design" hidden>
+<h2>Concevoir un instrument</h2>
+<p>Choisis un profil dans la barre latérale, puis choisis la gamme et la forme intérieure du tube. Les autres réglages peuvent garder les valeurs proposées.</p>
+<form id="settings">
+<div class="pair"><label>Note grave<select id="base"></select></label><label>Gamme<select id="scale"></select></label></div>
+<div class="pair" id="climate"></div>
+<h3>Géométrie de la perce</h3>
+<div class="pair"><label>Diamètres<select id="boreMode"><option value="auto">Calcul automatique</option><option value="manual">Saisie manuelle</option></select></label>
+<label>Forme du tube<select id="boreShape"><option value="straight">Droit · cylindrique</option><option value="cone">Conique</option></select></label></div>
+<p class="hint" id="boreHelp"></p>
+<details><summary>Comment les diamètres sont-ils choisis ?</summary>
+<p>Plusieurs perces peuvent donner les mêmes notes. Pour chaque profil testé, le calcul ajuste la longueur du corps, la position et le diamètre des trous. Il compare ensuite les fréquences obtenues avec le modèle acoustique détaillé.</p>
+<p>Parmi les résultats à moins de 0,5 cent du meilleur écart quadratique moyen, l’atelier privilégie les dimensions les plus proches du profil de référence adapté à la hauteur demandée. La paroi et le diamètre maximal des trous restent réglables.</p>
+<p>Une perce droite et une perce conique peuvent donner des notes proches tout en changeant le timbre, les registres et l’écartement des doigts. Vérifie la prise en main et l’accord sur un prototype.</p></details>
+<details id="extras"><summary>Réglages de fabrication · mm</summary><div id="constraints" class="pair"></div></details>
+<div id="dims" class="pair"></div>
+<button class="primary">Calculer le chanter et réajuster les trous</button>
+<p class="hint">La longueur du corps se mesure sur le bois. La longueur acoustique dépend du doigté et des extrémités (Physique → Repères et hauteur). Pour étudier un instrument mesuré, va dans « Perce & trous » et applique ses cotes sans réaccorder. Enregistre ton relevé avant toute optimisation.</p>
+</form>
+</section>
+<dialog id="searchDialog"><h2>Recherche de la perce</h2><p id="searchStatus" aria-live="polite"></p><progress id="searchProgress"></progress><form method="dialog"><button value="cancel">Annuler</button></form></dialog>
+<section id="plot"></section>
+<section id="panel"></section>
+</article>
+</main>
+<script src="physics.js"></script><script src="engine.js"></script><script src="acoustics.js"></script><script src="synthesis.js"></script><script src="geometry.js"></script><script src="lab.js"></script><script src="player.js"></script><script src="workshop.js"></script><script src="waves.js"></script><script src="atelier.js"></script><script src="resources.js"></script><script src="bore-design.js"></script><script src="ui.js"></script>
+</html>
+
+
+

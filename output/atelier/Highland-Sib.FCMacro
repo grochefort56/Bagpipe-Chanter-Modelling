@@ -1,0 +1,23 @@
+# -*- coding: utf-8 -*-
+import FreeCAD as App, Part, math
+doc=App.newDocument("AtelierChanter")
+V=App.Vector
+stations=[[0,2],[315.11,10]]
+wall=4
+points=[V(x,r+wall,0) for x,r in stations]+[V(x,r,0) for x,r in reversed(stations)]
+L,D,H,M=[20,11,13,7]
+points=[V(-L,D/2,0),V(0,D/2,0)]+points+[V(H-L,stations[0][1],0),V(-L,M/2,0)]
+points=[p for j,p in enumerate(points) if j==0 or (p-points[j-1]).Length>1e-8]
+body=Part.Face(Part.makePolygon(points+[points[0]])).revolve(V(),V(1,0,0),360)
+for x,r,angle in [[69.57,3.15,180],[92.48,2.615,0],[106.42,3.475,0],[126.98,3.445,0],[154.24,2.24,0],[173.51,3.5,0],[205.39,3.48,0],[240.33,3.49,0],[297.11,2.5,90],[297.11,2.5,-90]]:
+    a=math.radians(angle)
+    cutter=Part.makeCylinder(r,100,V(x,0,0),V(0,-math.sin(a),math.cos(a)))
+    body=body.cut(cutter)
+assert body.isValid() and len(body.Solids)==1
+obj=doc.addObject("Part::Feature","Chanter")
+obj.Shape=body
+doc.recompute()
+if App.GuiUp:
+    import FreeCADGui as Gui
+    Gui.activeDocument().activeView().viewAxonometric()
+    Gui.activeDocument().activeView().fitAll()
